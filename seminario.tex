@@ -1,0 +1,433 @@
+\documentclass[aspectratio=169,12pt]{beamer}
+
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+\fi
+\usepackage[brazil]{babel}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+
+\IfFileExists{beamerthememetropolis.sty}
+  {\usetheme[sectionpage=none,progressbar=none]{metropolis}}
+  {\usetheme{default}}
+
+\definecolor{azulweb}{HTML}{145A7A}
+\setbeamercolor{structure}{fg=azulweb}
+\setbeamercolor{palette primary}{fg=white,bg=azulweb}
+\setbeamercolor{frametitle}{fg=white,bg=azulweb}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{}
+
+% Descomente para gerar a versão com notas de apresentação.
+% \setbeameroption{show notes}
+
+\tikzset{
+  caixa/.style={draw=azulweb,fill=azulweb!7,rounded corners,
+                inner sep=6pt,minimum height=8mm,align=center},
+  fluxo/.style={-{Latex[length=2mm]},thick,draw=azulweb},
+  rotulo/.style={font=\footnotesize,align=center}
+}
+
+\newcommand{\transicao}[2]{%
+  \section{#1}%
+  \frame[plain,noframenumbering]{%
+    \vfill
+    {\centering\color{azulweb}\LARGE\bfseries #1\par}%
+    \vfill
+    \note{\textbf{0:15} \enspace #2}%
+  }%
+}
+
+% Preencha os campos da capa.
+\title{Teste de Aplicações Web}
+\author{Integrantes do grupo}
+\institute{Disciplina \enspace|\enspace Instituição}
+\date{}
+
+\begin{document}
+
+% 01
+\begin{frame}[plain]
+  \titlepage
+  \note{\textbf{0:30} \enspace Apresente o grupo e situe o tema no
+    seminário de testes de software. A busca e a reserva de livros
+    serão o exemplo que liga as quatro abordagens do capítulo.}
+\end{frame}
+
+% 02
+\transicao{Introdução}{Comece com uma operação que atravessa vários componentes.}
+
+% 03
+\begin{frame}{A página pode abrir e a operação falhar}
+  \begin{block}{Na tela}
+    Reserva confirmada.
+  \end{block}
+  \begin{block}{Na consulta posterior}
+    A reserva não aparece.
+  \end{block}
+  \note{\textbf{1:15} \enspace Narre a falha fictícia. Uma pessoa
+    solicita a reserva de um livro, recebe a confirmação e abre sua
+    lista de reservas. O livro não consta na lista. A confirmação
+    precisa corresponder a uma alteração persistida e consultável.
+    Uma verificação que terminasse na tela de sucesso perderia a divergência.}
+\end{frame}
+
+% 04
+\begin{frame}{Uma ação atravessa várias camadas}
+  \centering
+  \begin{tikzpicture}[node distance=1.15cm]
+    \node[caixa] (n) {Navegador};
+    \node[caixa,right=of n] (s) {Servidor};
+    \node[caixa,right=of s] (b) {Banco de dados};
+    \draw[fluxo,<->] (n) -- node[rotulo,above]{HTTP} (s);
+    \draw[fluxo,<->] (s) -- (b);
+  \end{tikzpicture}
+  \begin{itemize}
+    \item Conteúdo dinâmico e tecnologias heterogêneas
+    \item Usuários concorrentes e ambiente aberto
+  \end{itemize}
+  \note{\textbf{1:30} \enspace Explique como as respostas passaram de
+    páginas estáticas para conteúdo que depende da entrada e do estado.
+    Na biblioteca, o navegador envia a ação, o servidor processa e o
+    banco mantém o estado. A integração entre tecnologias e o acesso
+    de várias pessoas acrescentam preocupações com compatibilidade,
+    escalabilidade, segurança e usabilidade.}
+\end{frame}
+
+% 05
+\begin{frame}{A jornada da biblioteca}
+  \centering
+  \begin{tikzpicture}[node distance=.45cm]
+    \node[caixa] (b) {Buscar};
+    \node[caixa,right=of b] (d) {Ver detalhes};
+    \node[caixa,right=of d] (r) {Reservar};
+    \node[caixa,right=of r] (c) {Consultar reserva};
+    \draw[fluxo] (b) -- (d);
+    \draw[fluxo] (d) -- (r);
+    \draw[fluxo] (r) -- (c);
+  \end{tikzpicture}
+
+  \medskip
+  A reserva deve aparecer na consulta posterior.
+  \note{\textbf{1:30} \enspace Fixe a pré-condição: um usuário de teste
+    autenticado e um livro disponível no acervo. Passe pela busca,
+    pelos detalhes, pelo pedido e pela consulta final. A reserva altera
+    o estado que a pessoa deverá ver na consulta. A disponibilidade
+    pode mudar durante a jornada, mesmo quando a busca exibiu o livro.}
+\end{frame}
+
+% 06
+\transicao{Teste Estrutural}{Passe da jornada para os objetos e dados que a sustentam.}
+
+% 07
+\begin{frame}{O ORD mostra quem participa da busca}
+  \centering
+   \begin{tikzpicture}[node distance=1.6cm]
+    \node[caixa] (c) {Página-cliente\\Bib};
+    \node[caixa,right=of c] (s) {Página-servidora\\Bib};
+    \node[caixa,right=of s] (b) {Componente\\BuscaBib};
+    \node[caixa,below=.9cm of s] (r) {Página-cliente\\BibCompleta};
+    \draw[fluxo] (c) -- node[rotulo,above]{requisição} (s);
+    \draw[fluxo] (s) -- node[rotulo,above]{chamada} (b);
+    \draw[fluxo] (s) -- node[rotulo,right]{resposta} (r);
+    \draw[fluxo] (r.west) -| node[rotulo,pos=.25,below]{navegação} (c.south);
+  \end{tikzpicture}
+
+  {\footnotesize Recorte didático da Figura 8.1 do capítulo.}
+  \note{\textbf{1:30} \enspace ORD é diagrama de relações de objetos.
+    Os nós são objetos. As ligações mostram relações como requisição,
+    resposta e navegação. Em Bib, a pessoa digita o termo e envia o
+    formulário. A página servidora chama BuscaBib e produz BibCompleta.
+    O link de retorno a Bib é uma relação de navegação.}
+\end{frame}
+
+% 08
+\begin{frame}{O termo da busca precisa chegar ao ponto de uso}
+  \begin{block}{Associação definição-uso}
+    Termo no formulário $\rightarrow$ requisição HTTP
+    $\rightarrow$ consulta ao acervo.
+  \end{block}
+  \textbf{Teste:} buscar dois termos e conferir cada resultado.
+  \note{\textbf{1:45} \enspace Uma associação definição-uso liga a
+    atribuição de um valor ao ponto em que ele é consumido, sem
+    redefinição no caminho. Prepare livros diferentes para os termos
+    Redes e Banco de Dados. Faça as duas buscas em sequência.
+    Um dado desatualizado pode fazer a segunda consulta usar o termo
+    anterior. O GFCC representa associações desse tipo entre páginas.}
+\end{frame}
+
+% 09
+\begin{frame}{O teste estrutural vai da função à aplicação}
+  \begin{tabular}{@{}ll@{}}
+    \toprule
+    \textbf{Nível em Liu et al.} & \textbf{Escopo}\\
+    \midrule
+    Função & Dados dentro de uma função\\
+    Agrupamento de funções & Passagem de dados entre funções\\
+    Objeto & Sequências de chamadas do objeto\\
+    Agrupamento de objetos & Mensagens entre objetos\\
+    Aplicação & Dados compartilhados entre clientes\\
+    \bottomrule
+  \end{tabular}
+  \note{\textbf{1:30} \enspace Os três primeiros níveis são intraobjeto.
+    Passe do GFC de uma função ao GFCI entre funções e ao GFCO que
+    representa sequências de invocação. No agrupamento de objetos,
+    considere trocas entre objetos, inclusive por HTTP, representadas
+    pelo GFCC. No nível da aplicação, observe o efeito de múltiplos
+    clientes sobre variáveis compartilhadas.}
+\end{frame}
+
+% 10
+\begin{frame}{Visitar todas as páginas pode deixar ligações sem teste}
+  \centering
+  \begin{tikzpicture}[node distance=1.4cm]
+    \node[caixa] (b) {Buscar};
+    \node[caixa,right=of b] (r) {Resultados};
+    \node[caixa,right=of r] (d) {Detalhes};
+    \draw[fluxo] (b) -- (r);
+    \draw[fluxo] (r) -- (d);
+    \draw[fluxo,dashed] (d.south) to[bend left=32]
+      node[rotulo,below]{ligação ainda não percorrida} (b.south);
+  \end{tikzpicture}
+
+  \medskip
+  ReWeb recupera o modelo. TestWeb gera e executa casos.
+  \note{\textbf{2:00} \enspace Percorra as três páginas. O retorno
+    direto de Detalhes para Buscar fica sem cobertura. Distinga examinar
+    o modelo estaticamente, como verificar alcançabilidade, de executar
+    o sistema. Todos-usos exige ao menos um caminho por associação
+    definição-uso. Critérios baseados em todos os caminhos podem elevar
+    muito o custo. Nas ferramentas de Ricca e Tonella, o testador
+    escolhe o critério e avalia as saídas.}
+\end{frame}
+
+% 11
+\transicao{Teste Baseado em Modelos de Comportamento}{Mostre como o estado
+e a entrada determinam o próximo passo.}
+
+% 12
+\begin{frame}{Uma busca pode levar a estados diferentes}
+  \centering
+  \begin{tikzpicture}
+    \node[caixa] (f) at (0,0) {Formulário de busca};
+    \node[caixa] (s) at (7,1) {Resultados};
+    \node[caixa] (n) at (7,-1) {Sem correspondência};
+    \draw[fluxo] (f.east) -- node[rotulo,above,sloped]{termo encontrado} (s.west);
+    \draw[fluxo] (f.east) -- node[rotulo,below,sloped]{termo ausente} (n.west);
+  \end{tikzpicture}
+  \note{\textbf{1:30} \enspace No diagrama de navegação de páginas,
+    ou PND, os estados são páginas-cliente e as transições representam
+    ligações. A mesma ação pode levar a destinos diferentes conforme
+    a condição. Use um termo cadastrado e outro ausente para exercitar
+    os dois ramos e conferir o que a aplicação indica em cada caso.}
+\end{frame}
+
+% 13
+\begin{frame}{Os estados dos componentes influenciam a resposta}
+  \begin{block}{Traço de uma interação}
+    Cliente envia termo $\rightarrow$ servidor solicita busca
+    $\rightarrow$ BuscaBib devolve resultados $\rightarrow$ cliente recebe a página.
+  \end{block}
+  O COSD representa o comportamento dependente da interação entre objetos.
+  \note{\textbf{1:30} \enspace Um OSD, diagrama de estados de objeto,
+    descreve o comportamento de um objeto em função do seu estado.
+    O COSD compõe os diagramas dos objetos envolvidos. No traço
+    simplificado, a página-cliente passa de recebendo dados a aguardando
+    resposta. A página servidora processa, chama BuscaBib e devolve
+    a página de resultado. As sequências da árvore de teste derivada
+    do modelo permitem exercitar as interações.}
+\end{frame}
+
+% 14
+\begin{frame}{Máquinas de estados menores simplificam o modelo}
+  \begin{block}{Níveis do modelo}
+    Aplicação $\rightarrow$ serviços do usuário $\rightarrow$ operações de reserva.
+  \end{block}
+  \begin{itemize}
+    \item Uma página física pode oferecer várias ações lógicas.
+    \item Cada transição pode especificar entradas e restrições.
+  \end{itemize}
+  \note{\textbf{1:45} \enspace Na abordagem de Andrews et al., agrupe
+    por função e identifique páginas web lógicas. Uma mesma página
+    pode criar, atualizar ou consultar uma reserva. Modele as ações
+    nos agrupamentos e componha suas máquinas na máquina da aplicação.
+    Dê como exemplo o identificador obrigatório do livro. Modelos
+    menores facilitam a geração de sequências, mas construí-los
+    manualmente ainda demanda esforço.}
+\end{frame}
+
+% 15
+\begin{frame}{Cada transição de teste tem um resultado esperado}
+  \begin{tabular}{@{}p{.24\linewidth}p{.22\linewidth}p{.43\linewidth}@{}}
+    \toprule
+    \textbf{Pré-condição} & \textbf{Ação} & \textbf{Resultado esperado}\\
+    \midrule
+    Livro disponível & Solicitar reserva & Confirmação e registro consultável.\\
+    Livro indisponível & Solicitar reserva & Aviso e nenhum novo registro.\\
+    \bottomrule
+  \end{tabular}
+  \note{\textbf{2:00} \enspace Separe a escolha da sequência de transições
+    da escolha dos dados reais do teste. Nos dois casos, use uma conta
+    autenticada e um identificador conhecido. O oráculo é a referência
+    usada para julgar o resultado. Aqui, combina a mensagem na interface
+    com o estado da reserva na consulta. Explicite que cobrir estados
+    não equivale a cobrir todas as transições, especialmente as de rejeição.}
+\end{frame}
+
+% 16
+\transicao{Teste Baseado em Defeitos}{Passe aos casos projetados para revelar
+um defeito ou verificar o tratamento de um erro.}
+
+% 17
+\begin{frame}{O defeito esperado orienta o teste}
+  \begin{block}{Mutação}
+    Alterar uma mensagem ou artefato para exercitar uma condição específica.
+  \end{block}
+  \begin{block}{Injeção de erros}
+    Induzir uma condição de erro e observar a reação da aplicação.
+  \end{block}
+  \note{\textbf{1:15} \enspace O capítulo descreve mutação nas interações
+    entre componentes, em mensagens SOAP e em esquemas XML.
+    Antecipe dois exemplos: um valor que ultrapassa o limite previsto
+    e uma falha simulada do serviço de reservas. Nos dois casos, o
+    resultado esperado orienta a avaliação do comportamento observado.}
+\end{frame}
+
+% 18
+\begin{frame}{Uma mensagem alterada verifica o contrato}
+  \textbf{Regra fictícia:} o limite de resultados vai de 1 a 50.
+
+  \medskip
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    \textbf{Mensagem} & \textbf{Entrada} & \textbf{Resposta esperada}\\
+    \midrule
+    Original & \texttt{limite=50} & Aceitar a busca\\
+    Mutante & \texttt{limite=51} & Informar erro de validação\\
+    \bottomrule
+  \end{tabular}
+  \note{\textbf{1:30} \enspace Ilustre a perturbação de valor de dados.
+    Mantenha o termo e os demais campos iguais. Altere somente o limite.
+    O caso original usa o maior valor permitido. O mutante usa o
+    primeiro valor acima dele. Compare as respostas com o contrato
+    fictício, que define as duas saídas esperadas.}
+\end{frame}
+
+% 19
+\begin{frame}{Uma falha simulada verifica a resposta da aplicação}
+  \begin{block}{Condição introduzida}
+    O serviço de reservas está indisponível antes da gravação.
+  \end{block}
+  \begin{block}{Resultado esperado}
+    A tela informa a falha e a consulta confirma que nenhuma reserva foi criada.
+  \end{block}
+  \note{\textbf{1:00} \enspace Descreva uma simulação controlada em que
+    a dependência devolve indisponibilidade antes de qualquer gravação.
+    Verifique o aviso e o estado da reserva após a tentativa. O teste
+    confirma a reação tanto na interface quanto na persistência.}
+\end{frame}
+
+% 20
+\transicao{Teste Baseado em Sessões do Usuário}{Passe dos cenários concebidos
+pelo testador para sequências inspiradas no uso observado.}
+
+% 21
+\begin{frame}{Sessões registradas fornecem casos de teste}
+  \begin{block}{Sessão de exemplo}
+    Buscar $\rightarrow$ abrir detalhes $\rightarrow$ reservar.
+  \end{block}
+  \begin{enumerate}
+    \item Reproduzir uma sessão.
+    \item Combinar dados de sessões diferentes.
+    \item Alterar uma requisição da sequência.
+  \end{enumerate}
+  \note{\textbf{1:30} \enspace Uma sessão registra interações como URLs
+    e valores de entrada. Elbaum et al. propõem reaproveitar uma sessão,
+    combinar dados de sessões diferentes ou modificar uma parte para
+    explorar outro cenário. Ao combinar dados, preserve pré-condições
+    relevantes, como a identidade de teste e a disponibilidade do livro.}
+\end{frame}
+
+% 22
+\begin{frame}{Sessões frequentes podem deixar casos raros em aberto}
+  \begin{block}{Cenário raro}
+    O livro aparece na busca e fica indisponível antes da reserva.
+  \end{block}
+  \begin{itemize}
+    \item Agrupar sequências semelhantes reduz repetições.
+    \item Priorizar conforme o risco e o objetivo do teste.
+  \end{itemize}
+  \note{\textbf{1:15} \enspace Mais sessões ajudam a representar o uso,
+    mas custam tempo de execução. Sequências ou valores raros podem
+    ficar ausentes da coleta. Selecione representantes de casos
+    semelhantes e priorize pela frequência ou pelo risco. Um critério
+    estrutural ou um modelo de comportamento ajuda a localizar o
+    cenário raro que precisa de um caso elaborado de propósito.}
+\end{frame}
+
+% 23
+\transicao{Considerações Finais}{Retome a reserva confirmada na tela e ausente
+da consulta posterior.}
+
+% 24
+\begin{frame}{A falha de reserva pede verificações complementares}
+  \begin{tabular}{@{}p{.26\linewidth}p{.65\linewidth}@{}}
+    \toprule
+    \textbf{Abordagem} & \textbf{Verificação na biblioteca}\\
+    \midrule
+    Estrutural & Acompanhar o identificador até a gravação.\\
+    Comportamento & Cobrir as transições de sucesso e rejeição.\\
+    Defeitos & Simular falha de gravação e conferir a resposta.\\
+    Sessões & Repetir a jornada até a consulta de reservas.\\
+    \bottomrule
+  \end{tabular}
+  \note{\textbf{2:00} \enspace Analise o caso inicial em quatro passos.
+    No estrutural, acompanhe o identificador que o usuário selecionou.
+    No comportamento, compare o sucesso e a rejeição e seus efeitos
+    sobre o estado. No teste baseado em defeitos, force uma falha
+    simulada para verificar o tratamento. No teste por sessões,
+    execute da busca à consulta final, onde a divergência se torna
+    visível. Relacione cada evidência a uma hipótese sobre a falha.}
+\end{frame}
+
+% 25
+\begin{frame}{Cada técnica verifica um aspecto da jornada}
+  \begin{itemize}
+    \item \textbf{Estrutural} — caminhos e fluxo de dados.
+    \item \textbf{Comportamento} — estados e transições.
+    \item \textbf{Defeitos} — reação a condições anômalas.
+    \item \textbf{Sessões} — sequências de uso.
+  \end{itemize}
+  \medskip
+   \centering\textbf{Combine as abordagens conforme o risco da operação.}
+  \note{\textbf{1:15} \enspace Retome a conclusão do capítulo.
+    As técnicas são complementares, e o objetivo do teste orienta
+    a seleção. Uma equipe com tempo limitado pode priorizar uma
+    operação crítica e combinar as evidências adequadas. Na biblioteca,
+    a reserva confirmada deve corresponder ao registro que o usuário
+    consegue consultar.}
+\end{frame}
+
+% 26
+\begin{frame}{Referências}
+  \small
+  \textbf{Emer, M. C. F. P. \enspace Vergilio, S. R. \enspace Jino, M.}\\
+  \emph{Teste de Aplicações Web}. Capítulo 8 de
+  \emph{Introdução ao Teste de Software}.
+
+  \medskip
+  \begin{itemize}
+    \item Liu et al. \emph{Structural Testing of Web Applications} (2000).
+    \item Ricca e Tonella. \emph{Analysis and Testing of Web Applications} (2001).
+    \item Andrews et al. \emph{Testing Web applications by modeling with FSMs} (2005).
+    \item Elbaum et al. \emph{Improving web application testing with user session data} (2003).
+  \end{itemize}
+  \note{\textbf{0:30} \enspace Credite o capítulo a Emer, Vergilio e Jino
+    e indique que os quatro trabalhos destacados estão na bibliografia.
+    Os diagramas são adaptações didáticas ou exemplos próprios.}
+\end{frame}
+
+\end{document}
