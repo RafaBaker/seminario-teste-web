@@ -273,55 +273,308 @@ e a entrada determinam o próximo passo.}
 
 % 16
 \transicao{Teste Baseado em Defeitos}{Passe aos casos projetados para revelar
-um defeito ou verificar o tratamento de um erro.}
+falhas específicas e vulnerabilidades de segurança.}
 
-% 17
-\begin{frame}{O defeito esperado orienta o teste}
-  \begin{block}{Mutação}
-    Alterar uma mensagem ou artefato para exercitar uma condição específica.
-  \end{block}
-  \begin{block}{Injeção de erros}
-    Induzir uma condição de erro e observar a reação da aplicação.
-  \end{block}
-  \note{\textbf{1:15} \enspace O capítulo descreve mutação nas interações
-    entre componentes, em mensagens SOAP e em esquemas XML.
-    Antecipe dois exemplos: um valor que ultrapassa o limite previsto
-    e uma falha simulada do serviço de reservas. Nos dois casos, o
-    resultado esperado orienta a avaliação do comportamento observado.}
-\end{frame}
-
-% 18
-\begin{frame}{Uma mensagem alterada verifica o contrato}
-  \textbf{Regra fictícia:} o limite de resultados vai de 1 a 50.
+% 17 (8.4 - Visão geral)
+\begin{frame}{Teste baseado em defeitos: visão geral}
+  \footnotesize
+  Avalia diferentes aspectos de uma aplicação Web com foco na detecção de
+  falhas e vulnerabilidades específicas por meio de duas técnicas principais:
 
   \medskip
-  \begin{tabular}{@{}lll@{}}
-    \toprule
-    \textbf{Mensagem} & \textbf{Entrada} & \textbf{Resposta esperada}\\
-    \midrule
-    Original & \texttt{limite=50} & Aceitar a busca\\
-    Mutante & \texttt{limite=51} & Informar erro de validação\\
-    \bottomrule
-  \end{tabular}
-  \note{\textbf{1:30} \enspace Ilustre a perturbação de valor de dados.
-    Mantenha o termo e os demais campos iguais. Altere somente o limite.
-    O caso original usa o maior valor permitido. O mutante usa o
-    primeiro valor acima dele. Compare as respostas com o contrato
-    fictício, que define as duas saídas esperadas.}
+  \begin{block}{8.4.1 Teste de Mutação}
+    \footnotesize
+    Operadores de mutação modelam defeitos típicos em diferentes tecnologias
+    (XML, SOAP, Esquemas XML e JSP/Servlets):
+    \begin{itemize}
+      \item \textbf{Servidor:} dados inválidos recebidos ou arquivos ausentes
+            (falta de validação das entradas).
+      \item \textbf{Cliente:} \emph{links} quebrados ou código HTML inválido.
+    \end{itemize}
+  \end{block}
+  \begin{block}{8.4.2 Injeção de Erros}
+    \footnotesize
+    Varredura (\emph{scanning}) e rastreamento (\emph{crawling}) verificam o
+    tratamento de entradas diante de vulnerabilidades recorrentes (SQLi e XSS).
+  \end{block}
+  \note{\textbf{0:45} \enspace O teste baseado em defeitos foca na detecção de
+    falhas e vulnerabilidades específicas. O capítulo destaca duas técnicas:
+    o teste de mutação (Seção 8.4.1), que usa operadores de mutação para erros
+    típicos no servidor e no cliente em quatro contextos tecnológicos, e a
+    injeção de erros (Seção 8.4.2), voltada à segurança.}
 \end{frame}
 
-% 19
-\begin{frame}{Uma falha simulada verifica a resposta da aplicação}
-  \begin{block}{Condição introduzida}
-    O serviço de reservas está indisponível antes da gravação.
+% 18 (8.4.1 - Tópico 1: Componentes Web com XML)
+\begin{frame}{1. Componentes Web com XML (Lee e Offutt)}
+  \footnotesize
+  \textbf{Componente Web:} qualquer processo ou combinação executada na Web
+  (JSP, Servlets, JavaScript, ASP, bancos de dados). Constrói-se um
+  \textbf{Modelo de Interação (MI)} com a \textbf{DTD} das mensagens XML
+  (requisição/resposta) e restrições XML.
+
+  \medskip
+  \begin{columns}[T]
+    \begin{column}{0.51\textwidth}
+      \begin{tbox}{Classes de operadores (MI)}
+        \footnotesize
+        \begin{itemize}
+          \item \texttt{NOT memberOf}: atua sobre elementos filhos da mensagem
+                XML (altera valor associado).
+          \item \texttt{NOT lenOf}: viola o tamanho (n\textsuperscript{o} de
+                caracteres) do conteúdo do elemento.
+          \item Cada \textbf{mensagem mutante} atua como caso de teste.
+        \end{itemize}
+      \end{tbox}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \begin{tbox}{Exemplo (validação, lenOf=6)}
+        \scriptsize
+        \textbf{Original:} \texttt{usuario=Pedro}, \texttt{senha=Rs12aM}
+        $\rightarrow$ aceita.
+        \medskip
+
+        \textbf{\texttt{NOT memberOf}:} \texttt{usuario=Paulo},
+        \texttt{senha=Rs12aM} $\rightarrow$ negada.
+        \medskip
+
+        \textbf{\texttt{NOT lenOf}:} \texttt{usuario=Pedro},
+        \texttt{senha=Rs12} $\rightarrow$ negada.
+      \end{tbox}
+    \end{column}
+  \end{columns}
+  \note{\textbf{1:00} \enspace Lee e Offutt definem componente Web de forma
+    ampla (JSP, Servlets, JS, ASP, bancos de dados) e modelam as interações em
+    um Modelo de Interação composto pela Document Type Definition (DTD) e por
+    restrições XML. A partir do MI, instanciam-se operadores das classes
+    NOT memberOf e NOT lenOf para gerar mensagens mutantes que funcionam como
+    casos de teste, como na validação de usuário e senha da Figura 8.11.}
+\end{frame}
+
+% 19 (8.4.1 - Tópico 2: Serviços Web com SOAP)
+\begin{frame}{2. Serviços Web com SOAP (Offutt e Xu)}
+  \footnotesize
+  Testa a interação entre pares de serviços Web (via \textbf{RPC} ou documentos
+  XML sobre \textbf{SOAP}) modificando mensagens de duas maneiras:
+
+  \smallskip
+  \begin{columns}[T]
+    \begin{column}{0.47\textwidth}
+      \begin{tbox}{Perturbação de Valor (DVP)}
+        \footnotesize\setlength{\itemsep}{1pt}
+        \begin{itemize}
+          \item Altera elementos SOAP com base no \textbf{esquema XML}.
+          \item Aplica \textbf{valores-limite} para primitivos:
+                \texttt{decimal}, \texttt{float}, \texttt{double},
+                \texttt{string} e \texttt{boolean}.
+          \item Operações aritméticas em números e tamanhos mín./máx.\ em
+                \emph{strings}.
+        \end{itemize}
+      \end{tbox}
+    \end{column}
+    \begin{column}{0.50\textwidth}
+      \begin{tbox}{Perturbação de Interação}
+        \footnotesize\setlength{\itemsep}{1pt}
+        \begin{itemize}
+          \item \textbf{Comunicação RPC:} foca em dados e SQL; operador
+                \texttt{Unauthorized(str)} troca \texttt{str} por
+                \texttt{str OR "1"="1"} (expõe SQLi no \texttt{WHERE}).
+          \item \textbf{Comunicação de Dados (DCP):} deriva XML via RTG
+                para checar tipos e ocorrências mín./máx.
+        \end{itemize}
+      \end{tbox}
+    \end{column}
+  \end{columns}
+
+  \vspace{2pt}
+  \begin{ibox}
+    \footnotesize \textbf{Ferramentas:} SMAT-WS \enspace|\enspace WSeTT (\emph{Web Service Testing Tool})
+  \end{ibox}
+  \note{\textbf{1:15} \enspace Offutt e Xu testam serviços SOAP por duas vias.
+    A Perturbação de Valor de Dados (DVP) altera valores de tipos primitivos
+    segundo o esquema XML. A Perturbação de Interação divide-se em Comunicação
+    RPC — destacando Unauthorized(str), que transforma a cláusula WHERE em uma
+    condição sempre verdadeira — e Comunicação de Dados (DCP), que deriva
+    documentos XML a partir de uma Regular Tree Grammar (RTG). As ferramentas
+    SMAT-WS e WSeTT apoiam essa abordagem.}
+\end{frame}
+
+% 20 (8.4.1 - Tópico 3: Teste de Esquemas XML)
+\begin{frame}{3. Teste de Esquemas XML (Emer et al.)}
+  \footnotesize
+  Detecta defeitos no desenvolvimento ou na evolução de esquemas XML que levam
+  à \textbf{validação incorreta de dados} na aplicação Web.
+
+  \smallskip
+  \begin{columns}[T]
+    \begin{column}{0.47\textwidth}
+      \begin{tbox}{Modelo e classes de defeitos}
+        \footnotesize\setlength{\itemsep}{1pt}
+        \begin{itemize}
+          \item Representa o esquema por um modelo \textbf{RTG estendido}.
+          \item Defeitos por definição \textbf{ausente ou incorreta} de
+                restrições em três classes:
+                \textbf{atributos}, \textbf{elementos} e \textbf{dados}.
+        \end{itemize}
+      \end{tbox}
+    \end{column}
+    \begin{column}{0.50\textwidth}
+      \begin{tbox}{Derivação e execução}
+        \footnotesize\setlength{\itemsep}{1pt}
+        \begin{itemize}
+          \item Gera \textbf{esquemas mutantes} para defeitos típicos.
+          \item Cada caso combina \textbf{XML válido} com consulta
+                \textbf{XQuery} associada à classe de defeito.
+          \item Compara resultado obtido com o esperado na especificação.
+        \end{itemize}
+      \end{tbox}
+    \end{column}
+  \end{columns}
+
+  \vspace{2pt}
+  \begin{ibox}
+    \footnotesize \textbf{Ferramenta:} XTool \enspace|\enspace \textbf{Consultas:} XQuery
+  \end{ibox}
+  \note{\textbf{1:00} \enspace Emer et al., com implementação na ferramenta
+    XTool, utilizam um modelo RTG estendido para representar o esquema XML e
+    gerar esquemas mutantes relacionados a restrições ausentes ou incorretas em
+    atributos, elementos e dados. Para matar cada mutante, o caso de teste une
+    um documento XML válido a uma consulta XQuery predefinida e compara a saída
+    com o resultado esperado.}
+\end{frame}
+
+% 21 (8.4.1 - Tópico 4: Aplicações JSP e Java Servlets)
+\begin{frame}{4. JSP e Java Servlets (Praphamontripong e Offutt)}
+  \footnotesize
+  Propõe \textbf{11 operadores de mutação} específicos para JSP e Java
+  Servlets. Os casos de teste são sequências de requisições em
+  \textbf{HttpUnit}, \textbf{HtmlUnit} e \textbf{Java}, avaliando as respostas
+  do servidor.
+
+  \medskip
+  \begin{columns}[T]
+    \begin{column}{0.51\textwidth}
+      \begin{tbox}{Modificações em HTML}
+        \footnotesize
+        \begin{itemize}
+          \item Alteração (para outro endereço no mesmo domínio) ou remoção de
+                \emph{links} \texttt{<a href=...>}.
+          \item Modificações em \textbf{formulários} (\texttt{form}).
+          \item Alterações em comandos \texttt{include}, \texttt{GET} e
+                \texttt{POST}.
+        \end{itemize}
+      \end{tbox}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \begin{tbox}{Modificações em JSP}
+        \footnotesize
+        \begin{itemize}
+          \item Alteração do destino de redirecionamento em
+                \texttt{<JSP:forward>}.
+          \item Remoção do destino de redirecionamento em
+                \texttt{<JSP:forward>}.
+        \end{itemize}
+      \end{tbox}
+    \end{column}
+  \end{columns}
+
+  \smallskip
+  \begin{ibox}
+    \footnotesize \textbf{Ferramenta:} webMuJava \enspace|\enspace \textbf{Execução:} HttpUnit, HtmlUnit e Java
+  \end{ibox}
+  \note{\textbf{1:00} \enspace Praphamontripong e Offutt propuseram 11
+    operadores implementados na ferramenta webMuJava, usando sequências de
+    requisições em HttpUnit, HtmlUnit e Java como casos de teste. Os operadores
+    dividem-se em modificações em HTML (links, formulários, include, GET e POST)
+    e modificações em JSP (alteração ou remoção do destino de redirecionamento
+    em JSP:forward).}
+\end{frame}
+
+% 22 (8.4.1 - Tabela síntese)
+\begin{frame}{Síntese das abordagens de teste de mutação}
+  \centering\scriptsize
+  \begin{tabular}{@{}p{.17\linewidth}p{.18\linewidth}p{.39\linewidth}p{.15\linewidth}@{}}
+    \toprule
+    \textbf{Contexto} & \textbf{Autores} & \textbf{Mecanismo / Operadores} & \textbf{Ferramentas}\\
+    \midrule
+    \raggedright Componentes Web (XML) & \raggedright Lee e Offutt & \raggedright MI (DTD) com \texttt{NOT memberOf} e \texttt{NOT lenOf} & ---\\
+    \addlinespace[4pt]
+    \raggedright Serviços Web (SOAP) & \raggedright Offutt e Xu & \raggedright DVP, Perturbação RPC (\texttt{Unauthorized}) e DCP (RTG) & SMAT-WS, WSeTT\\
+    \addlinespace[4pt]
+    \raggedright Esquemas XML & \raggedright Emer et al. & \raggedright RTG estendido, mutantes de restrições e XQuery & XTool\\
+    \addlinespace[4pt]
+    \raggedright JSP e Java Servlets & \raggedright Praphamontripong e Offutt & \raggedright 11 operadores: HTML (links, forms, GET/POST) e JSP (\texttt{forward}) & webMuJava\\
+    \bottomrule
+  \end{tabular}
+  \note{\textbf{0:45} \enspace Esta tabela consolida os quatro contextos de
+    mutação vistos nos slides anteriores: componentes XML, serviços SOAP,
+    esquemas XML e aplicações JSP/Servlets, relacionando autores, mecanismos e
+    ferramentas de apoio.}
+\end{frame}
+
+% 23 (8.4.2 - Injeção de Erros)
+\begin{frame}{Injeção de erros: segurança e vulnerabilidades (8.4.2)}
+  \footnotesize
+  Varredura (\emph{scanning}) e rastreamento (\emph{crawling}) focam
+  vulnerabilidades recorrentes --- simples de verificar, mas negligenciadas no
+  desenvolvimento. Decorrem de \textbf{fluxos de dados incorretos} e exigem
+  tratamento, monitoramento e análise das entradas.
+
+  \smallskip
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{tbox}{Injeção de SQL}
+        \footnotesize\setlength{\itemsep}{1pt}
+        \begin{itemize}
+          \item Consultas montadas com entradas não tratadas (ex.:
+                \texttt{Unauthorized(str)}).
+          \item Condição \texttt{OR "1"="1"} torna a cláusula \texttt{WHERE}
+                sempre verdadeira, expondo dados.
+        \end{itemize}
+      \end{tbox}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{tbox}{XSS (\emph{Cross-Site Scripting})}
+        \footnotesize\setlength{\itemsep}{1pt}
+        \begin{itemize}
+          \item Invasor insere \emph{scripts} maliciosos (ex.: fóruns via
+                \textbf{CGI}).
+          \item Executados no navegador de outros usuários, podendo burlar
+                restrições de segurança dos \emph{browsers}.
+        \end{itemize}
+      \end{tbox}
+    \end{column}
+  \end{columns}
+
+  \begin{ibox}
+    \footnotesize \textbf{Ferramentas (SQLi e XSS):} WAVES \enspace|\enspace SecuBat \enspace|\enspace CRAWL-JAX
+  \end{ibox}
+  \note{\textbf{1:15} \enspace Na Seção 8.4.2, a injeção de erros verifica o
+    tratamento, monitoramento e análise de entradas frente a falhas de
+    segurança de alto impacto. Destaque a Injeção de SQL e o XSS (Cross-Site
+    Scripting, como o envio de scripts em fóruns via Common Gateway Interface) e
+    as ferramentas WAVES (Web Application Vulnerability and Error Scanner),
+    SecuBat e CRAWL-JAX, que detectam ambos os tipos.}
+\end{frame}
+
+% 24 (8.4 - Aplicação na biblioteca)
+\begin{frame}{Na biblioteca: contrato alterado e falha simulada}
+  \begin{block}{Mutação (DVP no limite de busca: regra fictícia de 1 a 50)}
+    \footnotesize
+    \begin{itemize}
+      \item \textbf{Original:} \texttt{limite=50} $\rightarrow$ aceitar busca.
+      \item \textbf{Mutante:} \texttt{limite=51} $\rightarrow$ informar erro de validação.
+    \end{itemize}
   \end{block}
-  \begin{block}{Resultado esperado}
-    A tela informa a falha e a consulta confirma que nenhuma reserva foi criada.
+  \begin{block}{Injeção de erro (serviço de reservas indisponível antes da gravação)}
+    \footnotesize
+    A tela informa a falha e a consulta posterior confirma que nenhuma reserva
+    foi criada.
   \end{block}
-  \note{\textbf{1:00} \enspace Descreva uma simulação controlada em que
-    a dependência devolve indisponibilidade antes de qualquer gravação.
-    Verifique o aviso e o estado da reserva após a tentativa. O teste
-    confirma a reação tanto na interface quanto na persistência.}
+  \note{\textbf{0:45} \enspace Conecte as duas técnicas à jornada da
+    biblioteca. Com DVP, alterar apenas o limite de 50 para 51 testa o contrato
+    de validação. Com injeção de erro, simular a indisponibilidade do serviço
+    antes da gravação verifica a reação tanto na interface quanto na
+    persistência.}
 \end{frame}
 
 % 20
