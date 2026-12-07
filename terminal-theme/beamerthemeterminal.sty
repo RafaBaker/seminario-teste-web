@@ -158,16 +158,20 @@
    \end{frame}}}
 
 % section screens: white on black
+\setbeamertemplate{section page}{%
+  \vfill
+  \color{white}
+  {\small > cd section\_\twod{\value{section}}}\par\vskip10pt
+  {\fontsize{40}{44}\selectfont\bfseries \twod{\value{section}}}\par\vskip6pt
+  {\LARGE\bfseries \insertsectionhead\,\terminalcursor}\par
+  \vfill
+}
+
 \ifterminal@sectionpages
 \AtBeginSection[]{%
   {\setbeamercolor{background canvas}{bg=black}
    \begin{frame}[plain,noframenumbering]
-     \vfill
-     \color{white}
-     {\small > cd section\_\twod{\value{section}}}\par\vskip10pt
-     {\fontsize{40}{44}\selectfont\bfseries \twod{\value{section}}}\par\vskip6pt
-     {\LARGE\bfseries \insertsectionhead\,\terminalcursor}\par
-     \vfill
+     \sectionpage
    \end{frame}}}
 \fi
 

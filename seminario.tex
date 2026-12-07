@@ -26,20 +26,20 @@
 
 \newcommand{\transicao}[2]{%
   \section{#1}%
-  {\setbeamercolor{background canvas}{bg=black}%
-  \frame[plain,noframenumbering]{%
-    \vfill
-    {\centering\color{white}\LARGE\bfseries #1\par}%
-    \vfill
-    \note{\textbf{0:15} \enspace #2}%
-  }}%
+  \begingroup
+    \setbeamercolor{background canvas}{bg=black}%
+    \frame[plain,noframenumbering]{%
+      \sectionpage
+      \note{\textbf{0:15} \enspace #2}%
+    }%
+  \endgroup
 }
 
 % Preencha os campos da capa.
 \title{Teste de Aplicações Web}
-\author{Integrantes do grupo}
-\institute{Disciplina \enspace|\enspace Instituição}
-\date{}
+\author{Bruno Vale, Davi Sena, Rafael Rodrigues e Yuri Mutz }
+\institute{ES2 \enspace|\enspace UFES}
+\date{\today}
 
 \begin{document}
 
