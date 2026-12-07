@@ -1,0 +1,1160 @@
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="pt" lang="pt" style="font-size: 150%; transition: padding 0s ease 0s; padding: 0px;">
+  <head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <link rel="stylesheet" href="../Estilos/template.css">
+  </head>
+
+  <body xmlns="http://www.w3.org/1999/xhtml">
+    <section xmlns:epub="http://www.idpf.org/2007/ops" epub:type="chapter">
+      <div>
+        <h1 class="h1CapNum"><strong>Capítulo 8</strong></h1>
+  
+        <h1 class="h1Cap" id="sigil_toc_id_119" tabindex="-1"><strong>Teste de Aplicações </strong><span class="boldIt _idGenCharOverride-3">Web</span></h1>
+  
+        <p class="pAutor"><em>Maria Cláudia Figueiredo Pereira Emer (DAInf/UTFPR)</em></p>
+  
+        <p class="pAutor"><em>Silvia Regina Vergilio (DAInf/UFPR)</em></p>
+  
+        <p class="pAutor"><em>Mario Jino (DCA/FEEC/Unicamp)</em></p>
+  
+        <h2 class="h2Tit" id="sigil_toc_id_120"><strong>8.1 Introdução</strong></h2>
+  
+        <p class="pNoRec">Uma aplicação <em>Web </em>é, em geral, um sistema composto por uma base de dados (<em>back-end</em>) e páginas <em>Web </em>(<em>front-end</em>), com os quais os usuários interagem em uma rede por meio de um <em>Web browser </em>[16].</p>
+  
+        <p class="pBody">As primeiras aplicações <em>Web </em>surgiram na década de 1990, com a criação da Internet. Inicialmente o objetivo era apenas o de apresentar informações, basicamente documentos no formato texto. As aplicações eram estáticas, baseadas na arquitetura cliente-servidor duas camadas. Desde então, o nível de complexidade dessas aplicações vem-se tornando cada vez maior, dadas a evolução das arquiteturas e a das tecnologias envolvidas, e a demanda em diversas áreas da nossa sociedade: negócios, comércio, governo, saúde, entretenimento, trabalho cooperativo e diferentes setores da indústria. Os motivos e as vantagens para estar na <em>Web </em>são muitos e variam em cada área e, talvez por isso mesmo, falhas neste tipo de aplicação podem causar enormes impactos, associados a prejuízos financeiros, perda de credibilidade e de informação sigilosa. Por isso, garantir a qualidade e confiabilidade dessas aplicações é essencial, e, nesse cenário, o teste de aplicações <em>Web </em>torna-se uma atividade fundamental.</p>
+  
+        <p class="pBody">O teste de aplicações <em>Web</em>, apesar de possuir semelhanças com o teste de aplicações tradicionais <em>desktop </em>e cliente-servidor, é uma tarefa complexa, porque apresenta algumas dificuldades adicionais inerentes às próprias características dessas aplicações, que são dinâmicas e heterôgeneas. Alguns trabalhos [19, 16, 36] relatam as principais diferenças entre ambos os tipos de aplicações e dificuldades associadas. A seguir, são apresentadas algumas delas.</p>
+  
+        <p class="pBody">As aplicações <em>Web </em>são heterogêneas. São muitas as tecnologias e maneiras utilizadas pelos diferentes componentes de software para se comunicarem, o que contribui para aumentar a flexibilidade, e também a complexidade. Esses componentes geralmente utilizam diferentes linguagens de programação e apresentação, tais como JavaScript, CSS e HTML. Isso faz com que atributos de qualidade pouco críticos em aplicações tradicionais, tais como compatibilidade e interoperabilidade, sejam fundamentais em aplicações <em>Web</em>.</p>
+  
+        <p class="pBody">O aspecto dinâmico das aplicações <em>Web </em>também introduz dificuldades para a atividade de teste [36]. O controle da execução é diretamente afetado pelo usuário, que pode, ao pressionar um botão, modificar totalmente o contexto de execução do programa. Programas e dados no lado do cliente podem ser gerados e alterados dinamicamente.</p>
+  
+        <p class="pBody">O ambiente de operação dessas aplicações é aberto. Essa visibilidade faz com que estas aplicações fiquem mais sujeitas a ataques e invasões. Outra dificuldade é a de testar, predizer ou simular o ambiente real ou as reais condições de operação dessas aplicações, que, geralmente, envolvem múltiplos usuários. Sendo assim, os testes de segurança, escalabilidade e usabilidade tornam-se essenciais, além do teste funcional.</p>
+  
+        <p class="pBody">Os requisitos da aplicação modificam-se rapidamente. Por isso, o tempo de desenvolvimento e manutenções deve ser o menor possível. Portanto, há requisitos específicos relativos ao gerenciamento e desenvolvimento. As equipes de desenvolvimento e de teste devem ser formadas por pessoas com habilidades e conhecimentos diversos.</p>
+  
+        <p class="pBody">As diferentes tecnologias e <em>frameworks </em>envolvidos evoluem frequentemente ou são substituídos por novos. Isso requer que os métodos e as ferramentas de teste acompanhem essas evoluções. Assim, observa-se que a demanda relativa ao teste de aplicações <em>Web </em>é constante, e este constitui-se um campo ativo de pesquisa. Um mapeamento sistemático da área [10] mostra que o número de trabalhos sobre o assunto cresceu muito nos últimos anos, e dada a sua importância, o interesse de pesquisa no tema se mantém.</p>
+  
+        <p class="pBody">Muitas propostas para o teste de aplicações <em>Web </em>são encontradas na literatura. Alguns trabalhos recentes dedicam-se a realizar revisões e descrever essas propostas [6, 16]. O objetivo principal deste capítulo não é mapear os trabalhos existentes, mas, sim, apresentar alguns dos principais tipos de teste que têm sido aplicados, agrupando-os segundo as ideias que os fundamentam e princípios da técnica ou critério de teste adotados. Cada grupo correspondendo a uma das seguintes subseções: teste estrutural, teste baseado em modelos de comportamento, teste baseado em defeitos e teste baseado em sessões do usuário.</p>
+  
+        <h2 class="h2Tit" id="sigil_toc_id_121"><strong>8.2 Teste estrutural</strong></h2>
+  
+        <p class="pNoRec">O teste estrutural para aplicações <em>Web </em>tem sido explorado em alguns trabalhos na literatura [14, 17, 18, 21, 27]. Algumas propostas usam grafos que abstraem o fluxo de controle e fluxo de dados da aplicação, e, dessa maneira, estendem os critérios existentes, aplicados em software tradicional, para o contexto de aplicações <em>Web</em>. Alguns desses trabalhos são descritos nesta seção.</p>
+  
+        <p class="pBodyB">O trabalho de Liu et al. [18] utiliza três modelos para capturar os elementos da aplicação <em>Web</em>. São os modelos: de objeto, de fluxo de controle e de dados, e de comportamento. Este último é descrito na Seção 8.3. Os principais elementos presentes nesses modelos são:</p>
+  
+        <p class="lst1"><span class="bull">•</span> página-cliente: documento HTML ou XML com scripts embutidos, visualizados por meio de um navegador <em>Web </em>no lado cliente;</p>
+  
+        <p class="lst1"><span class="bull">•</span> página-servidora: script CGI (<em>Common Gateway Interface</em>), ASP (<em>Active Server Page</em>), JSP (<em>Java Server Page</em>) ou um <em>servlet </em>executado pelo servidor <em>Web </em>no lado servidor; e</p>
+  
+        <p class="lst1"><span class="bull">•</span> componente: <em>template </em>HTML, <em>Java applet</em>, <em>ActiveX Control</em>, <em>Java Bean </em>ou qualquer módulo de programa que interaja com uma página-cliente, com uma página-servidora ou com outro componente.</p>
+  
+        <p class="pBodyTB">No modelo de objeto, os elementos da aplicação <em>Web </em>são considerados objetos, que por sua vez são compostos por atributos (variáveis de programas ou elementos de documentos HTML ou XML) e por operações (funções implementadas por meio de um <em>script </em>ou de uma linguagem de programação). A representação desse modelo é dada pelo diagrama de relação de objeto (<em>Object Relation Diagram </em>– ORD) (ver Capítulo 7). No ORD, os nós representam os objetos e ramos representam os relacionamentos entre eles. Os relacionamentos descritos para esses objetos são:</p>
+  
+        <p class="lst1"><span class="bull">•</span><em> I </em>– relação de herança;</p>
+  
+        <p class="lst1"><span class="bull">•</span><em> Ag </em>– relação de agregação;</p>
+  
+        <p class="lst1"><span class="bull">•</span><em> As </em>– relação de associação;</p>
+  
+        <p class="lst1"><span class="bull">•</span><em> N </em>– relação de navegação entre duas páginas-cliente;</p>
+  
+        <p class="lst1"><span class="bull">•</span><em> Req </em>– relação de requisição entre uma página-cliente e uma páginaservidora;</p>
+  
+        <p class="lst1"><span class="bull">•</span><em> R</em>s – relação de resposta entre uma página-cliente e uma página-servidora;</p>
+  
+        <p class="lst1"><span class="bull">•</span><em> Rd </em>– relação de redirecionamento de solicitação entre páginasservidora.</p>
+  
+        <p class="pBodyT">A Figura 8.1 apresenta um exemplo de ORD para uma aplicação <em>Web</em>, que busca informações sobre o acervo de uma biblioteca, na qual o usuário fornece o autor, o título ou o assunto para verificar se o livro está cadastrado no acervo, via a página-cliente <em>Bib</em>. A página-servidora <em>Bib </em>solicita ao componente <em>BuscaBib </em>a verificação do acervo, gerando a página-cliente <em>BibCompleta </em>com o resultado da busca, que pode levar a informações sobre o livro por meio de requisição à página-servidora <em>InfBib</em>, a qual pede ao componente <em>BuscaInfBib </em>o carregamento das informações, gerando a página-cliente <em>InfBibCompleta</em>. As páginas geradas possuem ligação para a página-cliente <em>Bib</em>.</p>
+  
+        <div class="img">
+          <img src="../Images/c08f01.jpg" alt="Figura" mosaic-plugin-image-tools-active-img="true" style="cursor: zoom-in;" /><mosaic-plugin-image-tools class="vstskip vstignore vst-skip-enhanced-formatting" data-markup-id="2a0a8e59-d679-47d0-8ec8-effe3c1b4228" style="position: absolute; left: -1000px; top: -1000px;"></mosaic-plugin-image-tools>
+        </div>
+  
+        <p class="pLegFig">Figura 8.1 – Exemplo de diagrama ORD.</p>
+  
+        <p class="pBody">Para capturar informações sobre os fluxos de controle e de dados da aplicação <em>Web</em>, são utilizados quatro tipos de grafos, muito similares aos utilizados em aplicações tradicionais, nos testes de unidade e de integração, e teste de software orientado a objetos. Esses grafos são descritos a seguir.</p>
+  
+        <p class="lst1"><span class="bull">•</span> Grafo de Fluxo de Controle (GFC – <em>Control Flow Graph</em>) – contém informações sobre o fluxo de controle e sobre definições e usos de variáveis. Um grafo de fluxo de controle é construído para cada função.</p>
+  
+        <p class="lst1"><span class="bull">•</span> Grafo de Fluxo de Controle Interprocedimental (GFCI – <em>Interprocedural Control Flow Graph</em>) – representa informações de fluxo de dados que envolvem mais de uma função. Neste grafo, são obtidas associações definição-uso para variáveis definidas em uma função e usadas em outra.</p>
+  
+        <p class="lst1"><span class="bull">•</span> Grafo de Fluxo de Controle de Objeto (GFCO – <em>Object</em><em> Control Flow Graph</em>) – representa as associações definição-uso resultantes de diferentes sequências de invocação de funções no objeto. As sequências de invocação de funções podem ser diferentes porque dependem da interação do usuário da aplicação <em>Web</em>. Neste grafo, são visualizados todos os GFCIs ou GFCs juntos.</p>
+  
+        <p class="lst1"><span class="bull">•</span> Grafo de Fluxo de Controle Composto (GFCC – <em>Composite Control Flow Graph</em>) – descreve o fluxo de informações entre páginas <em>Web</em>, ou seja, associações definição-uso entre essas páginas. Informações podem ser passadas de uma página para outra quando os usuários selecionam uma ligação (<em>hiperlink</em>) ou submetem um formulário. Este grafo é composto de GFCIs ou GFCs conectados, relacionados às páginas que têm interação.</p>
+  
+        <p class="pBodyTB">A partir desses modelos e grafos introduzidos, e considerando níveis de teste utilizados no teste de integração e de software orientado a objetos (ver Capítulos 4 e 6), Liu et al. [18] propõem uma abordagem de teste que inclui os seguintes cinco níveis.</p>
+  
+        <p class="lst1"><span class="bull">•</span> Nível de função – testa as funções individualmente, utilizando o GFC.</p>
+  
+        <p class="lst1"><span class="bull">•</span> Nível de agrupamento de funções – testa um agrupamento de funções de um objeto, utilizando GFCIs.</p>
+  
+        <p class="lst1"><span class="bull">•</span> Nível de objeto– testa um objeto utilizando associações definição-uso em diferentes sequências de invocação de funções. Nesse nível de teste, são usados os GFCOs. É necessário o uso de um critério para selecionar um subconjunto de sequências de invocação de funções para obtenção das associações, pois o número de tais sequências pode ser excessivamente grande.</p>
+  
+        <p class="lst1"><span class="bull">•</span> Nível de agrupamento de objetos – testa um agrupamento de objetos utilizando associações definição-uso entre funções de objetos, ou seja, um conjunto de objetos que interagem por meio de passagem de mensagens. A passagem de mensagem pode ser direta (passagem de dados por chamada de função) ou indireta (transmissão de dados entre páginas <em>Web </em>via protocolo HTTP). Na obtenção dos caminhos de teste, o GFCI pode ser usado para passagem de mensagem direta, e o GFCC pode ser usado para passagem de mensagem indireta.</p>
+  
+        <p class="lst1"><span class="bull">•</span> Nível de aplicação – testa a aplicação utilizando associações definição-uso com relação às variáveis da aplicação possíveis de serem compartilhadas e manipuladas por todos os clientes que estão acessando a aplicação. Essas variáveis são denominadas variáveis do escopo da aplicação. Os caminhos de teste são derivados dos GFCs envolvendo variáveis do escopo da aplicação. Esse teste é similar ao teste de programas concorrentes (ver Capítulo 9).</p>
+  
+        <p class="pBodyT">Os cinco níveis de teste descritos exploram associações definição-uso na perspectiva dos objetos que compõem uma aplicação <em>Web</em>. Os níveis de função, agrupamento de funções e objeto correspondem à perspectiva intraobjeto; o nível de agrupamento de objetos está relacionado à perspectiva interobjetos; e o nível de aplicação corresponde à perspectiva intercliente.</p>
+  
+        <p class="pBody">Os trabalhos de Ricca e Tonella [27] e de Di Lucca et al. [21], também abordados nesta seção, tratam da execução de abordagens de teste em aplicações <em>Web </em>baseadas em diagramas de classes, explorando a geração de casos de teste com base em critérios de teste estrutural.</p>
+  
+        <p class="pBodyB">Ricca e Tonella [27] descrevem uma aplicação <em>Web </em>genérica por meio de um metamodelo UML que é instanciado para representar uma determinada aplicação <em>Web</em>. O metamodelo apresentado na Figura 8.2 é composto das seguintes classes:</p>
+  
+        <p class="lst1"><span class="bull">•</span> Página <em>Web </em>– contém informações visualizadas pelo usuário, ligações para outras páginas, formulários e <em>frames</em>.</p>
+  
+        <p class="lst1"><span class="bull">•</span> Página Estática – página <em>Web </em>com conteúdo fixo.</p>
+  
+        <p class="lst1"><span class="bull">•</span> Página Dinâmica – página <em>Web </em>com conteúdo dependente do processamento realizado no servidor e de informações providenciadas pelo usuário.</p>
+  
+        <p class="lst1"><span class="bull">•</span><em> Frame </em>– região na página <em>Web</em>, cuja navegação pode ser independente.</p>
+  
+        <p class="lst1"><span class="bull">•</span> Página no <em>Frame </em>– carregamento de uma página em um <em>frame </em>diferente, ativado por uma ligação da página anterior.</p>
+  
+        <p class="lst1"><span class="bull">•</span> Formulário – conjunto de variáveis de entrada, fornecidas pelo usuário para gerar uma página dinâmica.</p>
+  
+        <p class="lst1"><span class="bull">•</span> Ramo Condicional – condição que, quando satisfeita por meio de valores de entrada, provoca alterações na página <em>Web</em>.</p>
+  
+        <div class="img">
+          <img src="../Images/c08f02.jpg" alt="Figura" mosaic-plugin-image-tools-active-img="true" style="cursor: zoom-in;" /><mosaic-plugin-image-tools class="vstskip vstignore vst-skip-enhanced-formatting" data-markup-id="218a6508-5c1f-4b64-f2ac-28535b54ee43" style="position: absolute; left: -1000px; top: -1000px;"></mosaic-plugin-image-tools>
+        </div>
+  
+        <p class="pLegFig">Figura 8.2 – Metamodelo para uma aplicação <em>Web </em>genérica (adaptada de [27]).</p>
+  
+        <p class="pBody">Ricca e Tonella [27] propuseram duas abordagens de teste baseadas no metamodelo: a estática, que analisa caminhos de navegação ou fluxo de informações fornecidas pelo usuário, e a dinâmica, que avalia a aplicação por meio da execução de casos de teste.</p>
+  
+        <p class="pBodyB">A realização do teste estático permite a identificação de defeitos relacionados a:</p>
+  
+        <p class="lst1"><span class="bull">•</span> Páginas inalcançáveis – páginas disponíveis no servidor que não são alcançadas da página inicial.</p>
+  
+        <p class="lst1"><span class="bull">•</span> Páginas fantasmas – páginas associadas a ligações pendentes, ou seja, que indicam páginas inexistentes.</p>
+  
+        <p class="lst1"><span class="bull">•</span><em> Frames </em>alcançados – <em>frames </em>nos quais páginas podem ser carregadas.</p>
+  
+        <p class="lst1"><span class="bull">•</span> Dependência de dado – um nó do tipo formulário gera uma definição de cada variável de entrada, que é propagada pelos ramos da aplicação <em>Web</em>. Se a definição de uma variável alcança um nó em que a variável é usada, ocorre uma dependência de dado. A dependência de dado pode revelar o uso de uma variável ainda não definida ou o uso de uma definição incorreta de uma variável.</p>
+  
+        <p class="lst1"><span class="bull">•</span> Páginas cruzadas – páginas alcançadas somente percorrendo um conjunto de outras páginas, chamadas de dominadoras. Estas páginas são percorridas porque possuem informações importantes de navegação.</p>
+  
+        <p class="lst1"><span class="bull">•</span> Caminho mais curto – número mínimo de páginas que precisam ser visitadas para alcançar a página desejada.</p>
+  
+        <p class="pBodyT">O teste dinâmico permite revelar defeitos relacionados aos fluxos de controle e de dados entre as páginas da aplicação <em>Web</em>. O caso de teste é composto de uma sequência de páginas da aplicação associadas aos dados de entrada. A sequência de páginas é gerada por meio da computação de expressão de caminho, representação algébrica dos caminhos de um grafo. Os dados de entrada são determinados pelo testador por meio de técnicas de teste funcional; por exemplo, análise de valores limites. Nesse caso, o teste envolve somente páginas que coletam informações do usuário, processam dados ou mostram resultados.</p>
+  
+        <p class="pBodyB">Critérios de teste estrutural aplicados a programas tradicionais são estendidos para o teste de aplicações <em>Web </em>e empregados no teste dinâmico. Ricca e Tonella [27] propõem os seguintes critérios:</p>
+  
+        <p class="lst1"><span class="bull">•</span> Teste de Página (<em>page testing</em>) – cada página na aplicação deve ser visitada pelo menos uma vez em algum caso de teste.</p>
+  
+        <p class="lst1"><span class="bull">•</span> Teste de Ligação (<em>hiperlink testing</em>) – cada ligação de cada página na aplicação deve ser percorrida pelo menos uma vez.</p>
+  
+        <p class="lst1"><span class="bull">•</span> Teste de Definição-Uso (<em>definition-use testing</em>) – todos os caminhos de navegação que exercitam cada associação definição-uso devem ser exercitados.</p>
+  
+        <p class="lst1"><span class="bull">•</span> Teste de Todos-Usos (<em>all-uses testing</em>) – pelo menos um caminho de navegação que exercita cada associação definição-uso deve ser exercitado.</p>
+  
+        <p class="lst1"><span class="bull">•</span> Teste de Todos-Caminhos (<em>all-paths</em><em> testing</em>) – cada caminho na aplicação deve ser percorrido pelo menos uma vez em algum caso de teste.</p>
+  
+        <p class="pBodyT">Os critérios Teste de Definição-Uso e Teste de Todos-Caminhos nem sempre são aplicáveis, pois podem requerer um número excessivo de elementos.</p>
+  
+        <p class="pBody">Considere novamente a aplicação <em>Web </em>de uma biblioteca. A Figura 8.3 mostra como exemplo um fragmento do metamodelo instanciado para essa aplicação, indicando os caminhos de navegação que podem ser percorridos. A expressão de caminho de navegação <em>e</em>1(<em>e</em>2 +(<em>e</em>3 <em>e</em>4 <em>e</em>5(<em>e</em>6 + <em>e</em>7))), obtida na Figura 8.3, juntamente com os dados de entrada, disponibilizados pelo testador, é utilizada para gerar casos de teste para satisfazer o critério Teste de Página. Veja o Exemplo 1.</p>
+  
+        <p class="pBodyB"><strong>Exemplo 1: </strong>Casos de teste para cobrir o critério Teste de Página, obtidos da instância do metamodelo para a aplicação <em>Web </em>apresentada na Figura 8.3.</p>
+  
+        <p class="lst1"><span class="courier">1. pagWeb0, pagWeb1{usuario, senha}</span></p>
+  
+        <p class="lst1"><span class="courier">2. pagWeb0, pagWeb2{usuario, senha}, pagWeb3, pagWeb4{palavra}</span></p>
+  
+        <p class="lst1"><span class="courier">3. pagWeb0, pagWeb2{usuario, senha}, pagWeb3,</span><span class="courier"> pagWeb5{palavra}</span></p>
+  
+        <div class="img">
+          <img src="../Images/c08f03.jpg" alt="Figura" mosaic-plugin-image-tools-active-img="true" style="cursor: zoom-in;" /><mosaic-plugin-image-tools class="vstskip vstignore vst-skip-enhanced-formatting" data-markup-id="3e7d25db-e70e-4a61-dac6-347caec537a0" style="position: absolute; left: -1000px; top: -1000px;"></mosaic-plugin-image-tools>
+        </div>
+  
+        <p class="pLegFig">Figura 8.3 – Instância do metamodelo para a aplicação <em>Web </em>de biblioteca.</p>
+  
+        <p class="pBody">Ricca e Tonella [27] propuseram ferramentas para auxiliar na construção do modelo UML, na geração e na execução dos casos de teste. Essas ferramentas são denominadas, respectivamente, <em>ReWeb </em>e <em>TestWeb</em>. A ferramenta <em>ReWeb </em>é usada para que as páginas da aplicação <em>Web </em>sejam obtidas e analisadas, gerando a instância do metamodelo UML. A ferramenta TestWeb gera e executa o conjunto de casos de teste, conforme a instância do metamodelo UML gerado pela ReWeb e o critério de teste que será empregado. Após a execução dos casos de teste, o testador avalia os resultados obtidos, isto é, verifica se a saída obtida está correta para determinada entrada. A ferramenta também fornece uma saída numérica especificando o nível de cobertura alcançado pelo conjunto de teste. O processo de teste é semiautomático e envolve intervenções do testador.</p>
+  
+        <p class="pBody">Um outro trabalho que também envolve diagramas de classes no teste de aplicações <em>Web </em>é o de Di Lucca et al. [21], o qual apresenta uma abordagem para o teste de unidade e de integração que usa um modelo de teste, no qual, as classes representam páginas <em>Web </em>da aplicação e seus subcomponentes, como: página <em>Web</em>, página-cliente, página-servidora, página estática, página dinâmica, <em>frame </em>e formulário; e as associações representam o relacionamento entre os componentes, como: usa, modifica, redireciona, constrói, submete, ativa e restaura. Também é empregado um modelo de requisitos funcionais, como um diagrama de casos de uso, para determinar o comportamento esperado para a página.</p>
+  
+        <p class="pBody">Os casos de teste para o teste de unidade e o teste de integração são gerados com base no modelo de requisitos funcionais. A seleção de casos de teste pode ser realizada, por exemplo, com o emprego de tabela de decisão ou com particionamento de conjuntos de entrada em classes de equivalência.</p>
+  
+        <p class="pBody">O teste de unidade emprega o modelo de teste para identificar os componentes da página e qualquer outro componente responsável pelo comportamento desta. Os casos de teste são executados com o auxílio de módulos pseudocontrolados construídos para tratar a interação de objetos da página com objetos externos a ela.</p>
+  
+        <p class="pBodyB">No teste de integração, o modelo de teste e o modelo de requisitos funcionais são usados para identificar a interação entre as páginas da aplicação <em>Web</em>. Nessa fase, módulos pseudocontrolados também estão envolvidos para a execução dos casos de teste. No contexto do teste de integração, o principal problema é definir como integrar páginas conectadas que formam um ciclo. Uma forma de resolver este problema é:</p>
+  
+        <p class="lst1"><span class="bull">1.</span> gerar um grafo, baseado no modelo de teste, no qual os nós são as páginas <em>Web </em>e os seus componentes internos, e as ligações são os relacionamentos entre os nós;</p>
+  
+        <p class="lst1"><span class="bull">2.</span> associar a cada ligação um peso (valor) proporcional ao número de parâmetros passados pela ligação;</p>
+  
+        <p class="lst1"><span class="bull">3.</span> transformar o grafo em um grafo acíclico, eliminando ligações com pesos menores;</p>
+  
+        <p class="lst1"><span class="bull">4.</span> computar uma ordem topológica para o grafo acíclico;</p>
+  
+        <p class="lst1"><span class="bull">5.</span> executar o teste de integração, conforme a ordem topológica.</p>
+  
+        <p class="pBodyT">Di Lucca et al. [21] desenvolveram a ferramenta denominada WAT (<em>Web Application Testing</em>) para apoiar sua abordagem de teste em aplicações <em>Web</em>. Essa ferramenta implementa as funções necessárias à geração de casos de teste, execução do conjunto de casos de teste gerado e avaliação dos resultados obtidos com a execução dos casos de teste. A WAT utiliza a análise estática de uma aplicação <em>Web </em>resultante da execução da ferramenta WARE (<em>Web Application Reverse Engineering</em>) [20], que realiza engenharia reversa em uma aplicação <em>Web</em>.</p>
+  
+        <h2 class="h2Tit" id="sigil_toc_id_122"><strong>8.3 Teste baseado em modelos de</strong><strong> comportamento</strong></h2>
+  
+        <p class="pNoRec">O teste de aplicações <em>Web </em>baseado em modelos de comportamento, como Máquinas de Estados Finitos (MEF), é também bastante utilizado. Isso porque em aplicações <em>Web </em>ocorrem transições entre páginas <em>Web</em>, que produzem saídas, considerando entradas e ações a partir de um estado corrente [16]. Nesta seção, algumas propostas [3, 18] baseadas em modelos de comportamento são apresentadas.</p>
+  
+        <p class="pBody">O trabalho de Liu et al. [18], descrito na seção anterior, também propõe um modelo de comportamento, a fim de capturar dois aspectos da aplicação <em>Web</em>: navegação entre páginas e dependência de estado na interação entre objetos. O diagrama de navegação de página (<em>Page Navigation Diagram </em>– PND) representa o comportamento de navegação de páginas <em>Web</em>. Esse diagrama é similar a uma MEF, no qual cada estado representa uma página-cliente e cada transição entre os estados representa uma ligação. A Figura 8.4 apresenta um exemplo de PND. Nessa figura, a Página-<em>BBibCompleta </em>e a Página-<em>CBibCompleta </em>são geradas pela mesma página servidora, de uma mesma ligação. A página que será visualizada depende da satisfação da condição especificada entre colchetes na transição.</p>
+  
+        <div class="img7">
+          <img src="../Images/c08f04.jpg" alt="Figura" mosaic-plugin-image-tools-active-img="true" style="cursor: zoom-in;" /><mosaic-plugin-image-tools class="vstskip vstignore vst-skip-enhanced-formatting" data-markup-id="a48600be-de50-4f0f-9644-24d801cdd23f" style="position: absolute; left: -1000px; top: -1000px;"></mosaic-plugin-image-tools>
+        </div>
+  
+        <p class="pLegFig">Figura 8.4 – Exemplo de PND.</p>
+  
+        <p class="pBody">O diagrama de estado do objeto (<em>Object State</em><em> Diagram </em>– OSD) representa o comportamento dependente do estado de um objeto. É obtido da especificação dos requisitos ou da implementação da aplicação <em>Web</em>. O comportamento dependente da interação entre os objetos é descrito pelo diagrama composto de estado dos objetos (<em>Composite </em>OSDs – COSD). Um exemplo de COSD é dado na Figura 8.5, na qual são apresentados OSDs de objetos que interagem entre si na aplicação que busca informações do acervo de uma biblioteca. Esses objetos são: a página-cliente <em>Bib</em>, a página-servidora <em>Bib </em>e o componente <em>BuscaBib</em>. De acordo com a figura, a página-cliente pode aceitar, reinicializar ou rever entradas do usuário do acervo de uma biblioteca e submeter uma requisição para a página-servidora, que extrai os dados submetidos, repassa esses dados para o componente realizar a operação requerida e retornar os resultados, e, por fim, gera uma página de resposta.</p>
+  
+        <p class="pBody">Os casos de teste derivados do modelo de comportamento da aplicação <em>Web </em>são obtidos de árvores de teste de navegação construídas dos diagramas PND e COSD. Na árvore de teste, os nós representam estados e os ramos representam transições entre os estados. Um caso de teste é uma sequência de ramos que inicia no nó raiz e termina em um nó qualquer.</p>
+  
+        <p class="pBody">O teste de comportamento de navegação é realizado com o uso do PND, que gera a árvore de teste para derivar casos de teste capazes de revelar defeitos relacionados aos caminhos de navegação na aplicação <em>Web</em>. A Figura 8.6 apresenta a árvore de teste gerada do PND da Figura 8.4. Com base nessa árvore de teste são identificadas possíveis sequências de teste de navegação da Página-<em>ABib </em>para a Página-<em>DInf BibCompleta</em>.</p>
+  
+        <p class="pBody"><strong>Exemplo 2: </strong>Sequências de teste de navegação obtidas da árvore de teste da Figura 8.6.</p>
+  
+        <p class="lst1"><span class="courier">1. [var=b] url-B, url-D</span></p>
+  
+        <p class="lst1"><span class="courier">2. [var=c] url-C, url-D</span></p>
+  
+        <p class="pBodyT">O COSD é usado para gerar casos de teste capazes de detectar defeitos associados ao comportamento dependente do estado da interação entre objetos de uma aplicação <em>Web</em>. A Figura 8.7 mostra a árvore de teste obtida do COSD da Figura 8.5. Na figura, <em>C </em>é a página-cliente <em>Bib</em>, <em>S </em>é a página-servidora <em>Bib </em>e <em>B </em>é o componente <em>BuscaBib</em>. Ao observar essa árvore de teste, pode ser identificado um possível caso de teste.</p>
+  
+        <div class="img">
+          <img src="../Images/c08f05.jpg" alt="Figura" mosaic-plugin-image-tools-active-img="true" style="cursor: zoom-in;" /><mosaic-plugin-image-tools class="vstskip vstignore vst-skip-enhanced-formatting" data-markup-id="284e1b19-4a54-46e2-f8f8-893593dbdc27" style="position: absolute; left: -1000px; top: -1000px;"></mosaic-plugin-image-tools>
+        </div>
+  
+        <p class="pLegFig">Figura 8.5 – Exemplo de COSD.</p>
+  
+        <div class="img">
+          <img src="../Images/c08f06.jpg" alt="Figura" mosaic-plugin-image-tools-active-img="true" style="cursor: zoom-in;" /><mosaic-plugin-image-tools class="vstskip vstignore vst-skip-enhanced-formatting" data-markup-id="4d256508-7627-4a28-a882-e4ada04eb321" style="position: absolute; left: -1000px; top: -1000px;"></mosaic-plugin-image-tools>
+        </div>
+  
+        <p class="pLegFig">Figura 8.6 – Árvore de teste baseada no PND.</p>
+  
+        <p class="pBodyB"><strong>Exemplo 3: </strong>Caso de teste obtido da árvore de teste da Figura 8.7.</p>
+  
+        <p class="pBodyC"><span class="courier">pressiona-tecla </span><em class="Italic _idGenCharOverride-6">→ </em><span class="courier">(submete, requisi</span>çã<span class="courier">o) </span><em class="Italic _idGenCharOverride-6">→</em></p>
+  
+        <p class="pBodyC"><span class="courier">(busca-bib, busca) </span><em class="Italic _idGenCharOverride-6">→ </em><span class="courier">(retorno, resposta, resposta)</span></p>
+  
+        <div class="img">
+          <img src="../Images/c08f07.jpg" alt="Figura" mosaic-plugin-image-tools-active-img="true" style="cursor: zoom-in;" /><mosaic-plugin-image-tools class="vstskip vstignore vst-skip-enhanced-formatting" data-markup-id="f34a0b08-3867-4999-ec29-b49335a2de23" style="position: absolute; left: -1000px; top: -1000px;"></mosaic-plugin-image-tools>
+        </div>
+  
+        <p class="pLegFig">Figura 8.7 – Árvore de teste baseada no COSD.</p>
+  
+        <p class="pBody">Outra abordagem baseada em MEFs foi proposta por Andrews et al. [3]. Nessa abordagem, o modelo da aplicação <em>Web </em>é construído e os testes são gerados desse modelo. Para construir o modelo, são definidos quatro passos, conforme descrito a seguir.</p>
+  
+        <p class="lst1"><span class="bull">1.</span> Particionamento da aplicação <em>Web </em>em agrupamentos – agrupamentos referem-se a um conjunto de módulos de software e páginas <em>Web </em>que implementam alguma função lógica. Em alto nível, um agrupamento seria uma abstração que implementa uma função que pode ser identificada pelo usuário; e em baixo nível, seria uma página <em>Web </em>ou um módulo de software que implementa uma função principal.</p>
+  
+        <p class="lst1"><span class="bull">2.</span> Definição de Página <em>Web </em>Lógica (PWL) – uma página <em>Web </em>pode ser modelada como múltiplas páginas <em>Web </em>lógicas. Uma PWL é caracterizada por um conjunto de entradas que geram uma ação por parte da aplicação <em>Web</em>. A entrada de dados é obtida via formulário HTML.</p>
+  
+        <p class="lst1"><span class="bull">3.</span> Construção de MEFs para cada agrupamento – primeiro as MEFs são construídas contendo os módulos e as páginas <em>Web</em>, depois são construídas as MEFs agregadas, nas quais cada MEF de um agrupamento é representada por um estado (nó simples).</p>
+  
+        <p class="lst1"><span class="bull">4.</span> Criação de uma MEF de aplicação para a aplicação <em>Web </em>completa – a MEF da aplicação é definida como um modelo da aplicação <em>Web </em>como um todo.</p>
+  
+        <p class="pBodyT">Ao final da construção do modelo, em cada transição das MEFs, é anotada a informação (entradas e restrições) que pode a ela estar associada. Dessa forma, é obtido como resultado final um conjunto de MEFs autônomas, pequenas o suficiente para que a sequência de teste seja gerada eficientemente e com a informação de comunicação entre as MEFs claramente definida.</p>
+  
+        <p class="tbTit">Tabela 8.1 – Agrupamento e nó do serviço do usuário</p>
+  
+        <table class="tab1" id="table073">
+          <colgroup>
+            <col />
+  
+            <col />
+  
+            <col />
+          </colgroup>
+  
+          <tbody>
+            <tr class="tab1">
+              <td class="tab1 cel1 cel1">
+                <p class="tbBody"><strong>Nó</strong></p>
+              </td>
+  
+              <td class="tab1 cel1 cel1">
+                <p class="tbBodyL"><span class="boldIt _idGenCharOverride-3">Agrupamento</span></p>
+              </td>
+  
+              <td class="tab1 cel1 cel1">
+                <p class="tbBodyL"><strong>Descrição</strong></p>
+              </td>
+            </tr>
+  
+            <tr class="tab1">
+              <td class="tab1 cel1 cel1">
+                <p class="tbBody"><span class="courier">SS1</span></p>
+              </td>
+  
+              <td class="tab1 cel1 cel1">
+                <p class="tbBodyL">Seleção de Serviço 1</p>
+              </td>
+  
+              <td class="tab1 cel1 cel1">
+                <p class="tbBodyL">Menu de serviços</p>
+              </td>
+            </tr>
+  
+            <tr class="tab1">
+              <td class="tab1 cel1 cel1">
+                <p class="tbBody"><span class="courier">SS2</span></p>
+              </td>
+  
+              <td class="tab1 cel1 cel1">
+                <p class="tbBodyL">Seleção de Serviço 2</p>
+              </td>
+  
+              <td class="tab1 cel1 cel1">
+                <p class="tbBodyL">Botões para navegação nos serviços</p>
+              </td>
+            </tr>
+  
+            <tr class="tab1">
+              <td class="tab1 cel1 cel1">
+                <p class="tbBody"><span class="courier">IA</span></p>
+              </td>
+  
+              <td class="tab1 cel1 cel1">
+                <p class="tbBodyL">Informação do acervo</p>
+              </td>
+  
+              <td class="tab1 cel1 cel1">
+                <p class="tbBodyL">Visualização das informações sobre o acervo</p>
+              </td>
+            </tr>
+  
+            <tr class="tab1">
+              <td class="tab1 cel1 cel1">
+                <p class="tbBody"><span class="courier">B</span></p>
+              </td>
+  
+              <td class="tab1 cel1 cel1">
+                <p class="tbBodyL">Formulário com dados de busca</p>
+              </td>
+  
+              <td class="tab1 cel1 cel1">
+                <p class="tbBodyL">Página com formulário para a busca</p>
+              </td>
+            </tr>
+  
+            <tr class="tab1">
+              <td class="tab1 cel1 cel1">
+                <p class="tbBody"><span class="courier">R</span></p>
+              </td>
+  
+              <td class="tab1 cel1 cel1">
+                <p class="tbBodyL">Formulário de reserva</p>
+              </td>
+  
+              <td class="tab1 cel1 cel1">
+                <p class="tbBodyL">Página para reserva de elemento do acervo</p>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+  
+        <p class="pBodyT">Suponha uma aplicação <em>Web </em>que busca informações sobre um acervo de biblioteca, nessa aplicação, são fornecidos serviços para os usuários e para o funcionário da biblioteca. O usuário pode visualizar informações sobre o acervo, acessar um formulário de busca e um formulário de reserva. O funcionário pode acessar um formulário de busca, um formulário de reserva, o formulário de empréstimo e o formulário de cadastro de livro, e ainda pode visualizar os dados dos usuários cadastrados, os e-mails dos usuários, os livros emprestados e os livros reservados. Tanto os usuários quanto o funcionário precisam fazer <em>login </em>para utilizar a aplicação.</p>
+  
+        <p class="pBody">Os serviços são divididos em dois tipos de usuários da aplicação: serviços do usuário (SU) e serviços do funcionário (SF). Isso sugere uma partição em alto nível baseada nas páginas que oferecem esses serviços, além da página de <em>login </em>(W0) e de <em>logoff </em>(<em>off </em>). A Figura 8.8 mostra a navegação entre os elementos dessa partição representada pelas setas.</p>
+  
+        <div class="img5">
+          <img src="../Images/c08f08.jpg" alt="Figura" mosaic-plugin-image-tools-active-img="true" style="cursor: zoom-in;" /><mosaic-plugin-image-tools class="vstskip vstignore vst-skip-enhanced-formatting" data-markup-id="14d563ae-ccb7-4230-e6e9-460ee414b28c" style="position: absolute; left: -1000px; top: -1000px;"></mosaic-plugin-image-tools>
+        </div>
+  
+        <p class="pLegFig">Figura 8.8 – MEF agregada com partição em alto nível.</p>
+  
+        <p class="pBodyT">Considerando o serviço do usuário, a Tabela 8.1 mostra a partição física e lógica da página <em>Web</em>, e a Figura 8.9 mostra o agrupamento e a navegação para esse serviço.</p>
+  
+        <p class="pBody">Para exemplificar a construção da MEF de mais baixo nível, será usado o formulário de reserva (R). A Tabela 8.2 apresenta os nós e as páginas <em>Web </em>lógicas associadas. É importante comentar que esse serviço pode ter sido solicitado pela Seleção de Serviço 1 (SS1) ou pela Seleção de Serviço 2 (SS2).</p>
+  
+        <p class="pBody">A Figura 8.10 apresenta a navegação entre as páginas <em>Web </em>lógicas. Esse é um exemplo de navegação permitida; outras possibilidades de navegação poderiam ser definidas.</p>
+  
+        <p class="pBody">O próximo passo é inserir anotações quanto às entradas (textos, botões, <em>links </em>e outros) e restrições para os nós das MEFs (entrada requerida (R) ou opcional (O), simples (C1) ou múltipla (Cn), em uma ordem determinada (S) ou em qualquer ordem (A)). Como exemplo, considere a Figura 8.10; a Tabela 8.3 apresenta alguns exemplos de restrições associadas as transições.</p>
+  
+        <div class="img5">
+          <img src="../Images/c08f09.jpg" alt="c08f09" mosaic-plugin-image-tools-active-img="true" style="cursor: zoom-in;" /><mosaic-plugin-image-tools class="vstskip vstignore vst-skip-enhanced-formatting" data-markup-id="5bc1633a-f2fa-4c84-a966-963d1b7f739c" style="position: absolute; left: -1000px; top: -1000px;"></mosaic-plugin-image-tools>
+        </div>
+  
+        <p class="pLegFig">Figura 8.9 – Agrupamento e a navegação para o serviço do usuário.</p>
+  
+        <p class="tbTit">Tabela 8.2 – Nós do Formulário de Reserva</p>
+  
+        <table class="tab1" id="table074">
+          <colgroup>
+            <col />
+  
+            <col />
+  
+            <col />
+          </colgroup>
+  
+          <tbody>
+            <tr class="tab1">
+              <td class="tab1 cel1 cel1">
+                <p class="tbBodyL"><strong>Nó</strong></p>
+              </td>
+  
+              <td class="tab1 cel1 cel1">
+                <p class="tbBodyL"><strong>PWL</strong></p>
+              </td>
+  
+              <td class="tab1 cel1 cel1">
+                <p class="tbBodyL"><strong>Descrição</strong></p>
+              </td>
+            </tr>
+  
+            <tr class="tab1">
+              <td class="tab1 cel1 cel1">
+                <p class="tbBodyL">Solicitado de</p>
+  
+                <p class="tbBodyL"><span class="courier">SS1/SS2</span></p>
+              </td>
+  
+              <td class="tab1 cel1 cel1">
+                <p class="tbBodyL">Seleção de <span class="courier">SS1/SS2</span></p>
+              </td>
+  
+              <td class="tab1 cel1 cel1">
+                <p class="tbBodyL">Seleção de serviço solicitado de <span class="courier">SS1 </span>ou <span class="courier">SS2</span></p>
+              </td>
+            </tr>
+  
+            <tr class="tab1">
+              <td class="tab1 cel1 cel1">
+                <p class="tbBodyL"><span class="courier">RT</span></p>
+              </td>
+  
+              <td class="tab1 cel1 cel1">
+                <p class="tbBodyL">Recuperar 2</p>
+              </td>
+  
+              <td class="tab1 cel1 cel1">
+                <p class="tbBodyL">Recupera informação de reserva</p>
+              </td>
+            </tr>
+  
+            <tr class="tab1">
+              <td class="tab1 cel1 cel1">
+                <p class="tbBodyL"><span class="courier">RS</span></p>
+              </td>
+  
+              <td class="tab1 cel1 cel1">
+                <p class="tbBodyL">Restabelecer</p>
+              </td>
+  
+              <td class="tab1 cel1 cel1">
+                <p class="tbBodyL">Restabelece dados na base de dados</p>
+              </td>
+            </tr>
+  
+            <tr class="tab1">
+              <td class="tab1 cel1 cel1">
+                <p class="tbBodyL"><span class="courier">SN</span></p>
+              </td>
+  
+              <td class="tab1 cel1 cel1">
+                <p class="tbBodyL">Inserir Reserva</p>
+              </td>
+  
+              <td class="tab1 cel1 cel1">
+                <p class="tbBodyL">Insere nova reserva</p>
+              </td>
+            </tr>
+  
+            <tr class="tab1">
+              <td class="tab1 cel1 cel1">
+                <p class="tbBodyL"><span class="courier">SU</span></p>
+              </td>
+  
+              <td class="tab1 cel1 cel1">
+                <p class="tbBodyL">Atualizar Reserva</p>
+              </td>
+  
+              <td class="tab1 cel1 cel1">
+                <p class="tbBodyL">Submete atualização da informação de reserva</p>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+  
+        <div class="img5">
+          <img src="../Images/c08f10.jpg" alt="Figura" mosaic-plugin-image-tools-active-img="true" style="cursor: zoom-in;" /><mosaic-plugin-image-tools class="vstskip vstignore vst-skip-enhanced-formatting" data-markup-id="52e8522b-e2e6-4277-bdab-f34e67e37436" style="position: absolute; left: -1000px; top: -1000px;"></mosaic-plugin-image-tools>
+        </div>
+  
+        <p class="pLegFig">Figura 8.10 – Navegação entre PWL do serviço de reserva.</p>
+  
+        <p class="pBody">Em seguida, é necessário propagar as anotações e restrições para as MEFs agregadas, que combinam as MEFs de mais baixo nível de abstração. Os nós nas MEFs agregadas podem ser uma MEF do próximo nível na hierarquia ou uma página <em>Web </em>lógica. Dois tipos de anotações nas transições podem ser propagadas: valores de entrada de uso contínuo (que devem ser passados para o próximo nó porque continuam a ser usados) e entradas simples (valores que não precisam ser passados). A Tabela 8.4 mostra exemplos de anotações propagadas para a MEF agregada da Figura 8.9. Nas anotações, o uso contínuo é referenciado por <span class="courier">continue-uso</span>.</p>
+  
+        <p class="tbTit">Tabela 8.3 – Exemplos de anotações para as transições da MEF do serviço de reserva</p>
+  
+        <table class="tab1" id="table075">
+          <colgroup>
+            <col />
+  
+            <col />
+  
+            <col />
+  
+            <col />
+          </colgroup>
+  
+          <tbody>
+            <tr class="tab1">
+              <td class="tab1 celAlT cel1">
+                <p class="tbBodyL"><strong>Transição</strong></p>
+              </td>
+  
+              <td class="tab1 celAlT cel1">
+                <p class="tbBodyL"><strong>Anotação/Restrição</strong></p>
+              </td>
+  
+              <td class="tab1 celAlT cel1">
+                <p class="tbBodyL"><strong>Referência Anotação/ Restrição</strong></p>
+              </td>
+  
+              <td class="tab1 celAlT cel1">
+                <p class="tbBodyL"><strong>Estado final</strong></p>
+              </td>
+            </tr>
+  
+            <tr class="tab1">
+              <td class="tab1 celAlT cel1">
+                <p class="tbBodyL"><span class="courier">(SS1/SS2,SN)</span></p>
+              </td>
+  
+              <td class="tab1 celAlT cel1">
+                <p class="tbBodyL"><span class="courier">R(NomeUsuario,NumRegLivro, DtaReserva,botaoSN) S(A(NomeUsuario,NumRegLivro, DtaReserva,botaoSN),botaoSN)</span></p>
+              </td>
+  
+              <td class="tab1 celAlT cel1">
+                <p class="tbBodyL">a</p>
+              </td>
+  
+              <td class="tab1 celAlT cel1">
+                <p class="tbBodyL"><span class="courier">SN</span></p>
+              </td>
+            </tr>
+  
+            <tr class="tab1">
+              <td class="tab1 celAlT cel1">
+                <p class="tbBodyL"><span class="courier">(SS1/SS2,RT)</span></p>
+              </td>
+  
+              <td class="tab1 celAlT cel1">
+                <p class="tbBodyL"><span class="courier">R(NomeUsuario,PIN,botaoRT) S(A(NomeUsuario,PIN),botaoRT)</span></p>
+              </td>
+  
+              <td class="tab1 celAlT cel1">
+                <p class="tbBodyL">b</p>
+              </td>
+  
+              <td class="tab1 celAlT cel1">
+                <p class="tbBodyL"><span class="courier">RT</span></p>
+              </td>
+            </tr>
+  
+            <tr class="tab1">
+              <td class="tab1 celAlT cel1">
+                <p class="tbBodyL"><span class="courier">(SN,SS2)</span></p>
+              </td>
+  
+              <td class="tab1 celAlT cel1">
+                <p class="tbBodyL">nenhuma</p>
+              </td>
+  
+              <td class="tab1 celAlT cel1">
+                <p class="tbBodyL">d</p>
+              </td>
+  
+              <td class="tab1 celAlT cel1">
+                <p class="tbBodyL"><span class="courier">SS2</span></p>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+  
+        <p class="tbTit">Tabela 8.4 – Exemplos de anotações para as transições da MEF agregada da Figura 8.9</p>
+  
+        <table class="tab1" id="table076">
+          <colgroup>
+            <col />
+  
+            <col />
+  
+            <col />
+  
+            <col />
+          </colgroup>
+  
+          <tbody>
+            <tr class="tab1">
+              <td class="tab1 celAlT cel1">
+                <p class="tbBodyL"><strong>Transição</strong></p>
+              </td>
+  
+              <td class="tab1 celAlT cel1">
+                <p class="tbBodyL"><strong>Anotação</strong><span class="courier">/</span><strong>Restrição</strong></p>
+              </td>
+  
+              <td class="tab1 celAlT cel1">
+                <p class="tbBodyL"><strong>Referência Anotação/ Restrição</strong></p>
+              </td>
+  
+              <td class="tab1 celAlT cel1">
+                <p class="tbBodyL"><strong>Estado final</strong></p>
+              </td>
+            </tr>
+  
+            <tr class="tab1">
+              <td class="tab1 celAlT cel1">
+                <p class="tbBodyL"><span class="courier">(SS1, IA)</span></p>
+              </td>
+  
+              <td class="tab1 celAlT cel1">
+                <p class="tbBodyL"><span class="courier">R(IA)</span></p>
+  
+                <p class="tbBodyL"><span class="courier">continue-uso(NomeUsuario, PIN)</span></p>
+              </td>
+  
+              <td class="tab1 celAlT cel1">
+                <p class="tbBodyL">f</p>
+              </td>
+  
+              <td class="tab1 celAlT cel1">
+                <p class="tbBodyL"><span class="courier">IA</span></p>
+              </td>
+            </tr>
+  
+            <tr class="tab1">
+              <td class="tab1 celAlT cel1">
+                <p class="tbBodyL"><span class="courier">(SS1, R)</span></p>
+              </td>
+  
+              <td class="tab1 celAlT cel1">
+                <p class="tbBodyL"><span class="courier">R(R)</span></p>
+  
+                <p class="tbBodyL"><span class="courier">continue-uso(NomeUsuario, PIN)</span></p>
+              </td>
+  
+              <td class="tab1 celAlT cel1">
+                <p class="tbBodyL">g</p>
+              </td>
+  
+              <td class="tab1 celAlT cel1">
+                <p class="tbBodyL"><span class="courier">R</span></p>
+              </td>
+            </tr>
+  
+            <tr class="tab1">
+              <td class="tab1 celAlT cel1">
+                <p class="tbBodyL"><span class="courier">(IA, SS2)</span></p>
+              </td>
+  
+              <td class="tab1 celAlT cel1">
+                <p class="tbBodyL"><span class="courier">continue-uso(NomeUsuario, PIN)</span></p>
+              </td>
+  
+              <td class="tab1 celAlT cel1">
+                <p class="tbBodyL">h</p>
+              </td>
+  
+              <td class="tab1 celAlT cel1">
+                <p class="tbBodyL"><span class="courier">SS2</span></p>
+              </td>
+            </tr>
+  
+            <tr class="tab1">
+              <td class="tab1 celAlT cel1">
+                <p class="tbBodyL"><span class="courier">(SS2, IA)</span></p>
+              </td>
+  
+              <td class="tab1 celAlT cel1">
+                <p class="tbBodyL"><span class="courier">R(IA)</span></p>
+  
+                <p class="tbBodyL"><span class="courier">continue-uso(NomeUsuario, PIN)</span></p>
+              </td>
+  
+              <td class="tab1 celAlT cel1">
+                <p class="tbBodyL">i</p>
+              </td>
+  
+              <td class="tab1 celAlT cel1">
+                <p class="tbBodyL"><span class="courier">IA</span></p>
+              </td>
+            </tr>
+  
+            <tr class="tab1">
+              <td class="tab1 celAlT cel1">
+                <p class="tbBodyL"><span class="courier">(R, SS2)</span></p>
+              </td>
+  
+              <td class="tab1 celAlT cel1">
+                <p class="tbBodyL"><span class="courier">continue-uso(NomeUsuario, PIN)</span></p>
+              </td>
+  
+              <td class="tab1 celAlT cel1">
+                <p class="tbBodyL">h</p>
+              </td>
+  
+              <td class="tab1 celAlT cel1">
+                <p class="tbBodyL"><span class="courier">SS2</span></p>
+              </td>
+            </tr>
+  
+            <tr class="tab1">
+              <td class="tab1 celAlT cel1">
+                <p class="tbBodyL"><span class="courier">(SS2, R)</span></p>
+              </td>
+  
+              <td class="tab1 celAlT cel1">
+                <p class="tbBodyL"><span class="courier">R(R)</span></p>
+  
+                <p class="tbBodyL"><span class="courier">continue-uso(NomeUsuario, PIN)</span></p>
+              </td>
+  
+              <td class="tab1 celAlT cel1">
+                <p class="tbBodyL">j</p>
+              </td>
+  
+              <td class="tab1 celAlT cel1">
+                <p class="tbBodyL"><span class="courier">R</span></p>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+  
+        <p class="pBodyT">A Tabela 8.5 apresenta exemplos de anotações para as transições da MEF agregada de nível mais alto (Figura 8.8), que representa o procedimento de <em>login </em>e a transferência para os serviços associados ao usuário, que pode ser um usuário comum ou um funcionário da biblioteca. Portanto, existem dois níveis de senha (<em>pwd</em>): do usuário comum e do funcionário.</p>
+  
+        <p class="tbTit">Tabela 8.5 – Exemplos de anotações para as transições da MEF agregada da Figura 8.8</p>
+  
+        <table class="tab1" id="table077">
+          <colgroup>
+            <col />
+  
+            <col />
+  
+            <col />
+  
+            <col />
+          </colgroup>
+  
+          <tbody>
+            <tr class="tab1">
+              <td class="tab1 celAlT cel1">
+                <p class="tbBodyL"><strong>Transição</strong></p>
+              </td>
+  
+              <td class="tab1 celAlT cel1">
+                <p class="tbBodyL"><strong>Anotação/ Restrição</strong></p>
+              </td>
+  
+              <td class="tab1 celAlT cel1">
+                <p class="tbBodyL"><strong>Referência Anotação/ Restrição</strong></p>
+              </td>
+  
+              <td class="tab1 celAlT cel1">
+                <p class="tbBodyL"><strong>Estado final</strong></p>
+              </td>
+            </tr>
+  
+            <tr class="tab1">
+              <td class="tab1 celAlT cel1">
+                <p class="tbBodyL"><span class="courier">(W0,SU)</span></p>
+              </td>
+  
+              <td class="tab1 celAlT cel1">
+                <p class="tbBodyL"><span class="courier">R(pwdUsuário,submete) S(pwdUsuário,submete) continue-uso(pwd)</span></p>
+              </td>
+  
+              <td class="tab1 celAlT cel1">
+                <p class="tbBodyL">k</p>
+              </td>
+  
+              <td class="tab1 celAlT cel1">
+                <p class="tbBodyL"><span class="courier">SU</span></p>
+              </td>
+            </tr>
+  
+            <tr class="tab1">
+              <td class="tab1 celAlT cel1">
+                <p class="tbBodyL"><span class="courier">(W0,SF)</span></p>
+              </td>
+  
+              <td class="tab1 celAlT cel1">
+                <p class="tbBodyL"><span class="courier">R(pwdFuncionário,submete) S(pwdFuncionário,submete) continue-uso(pwd,PIN)</span></p>
+              </td>
+  
+              <td class="tab1 celAlT cel1">
+                <p class="tbBodyL">l</p>
+              </td>
+  
+              <td class="tab1 celAlT cel1">
+                <p class="tbBodyL"><span class="courier">SF</span></p>
+              </td>
+            </tr>
+  
+            <tr class="tab1">
+              <td class="tab1 celAlT cel1">
+                <p class="tbBodyL"><span class="courier">(SU,off),(SF,off)</span></p>
+              </td>
+  
+              <td class="tab1 celAlT cel1">
+                <p class="tbBodyL"><span class="courier">R(logout)</span></p>
+              </td>
+  
+              <td class="tab1 celAlT cel1">
+                <p class="tbBodyL">m</p>
+              </td>
+  
+              <td class="tab1 celAlT cel1">
+                <p class="tbBodyL"><span class="courier">off</span></p>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+  
+        <p class="pBodyTB">As informações das MEFs agregadas e anotadas são usadas para a geração de dados de teste. Nesse caso, para gerar os testes são consideradas as sequências de transições e os valores de entrada de modo separado. Além disso, são aplicados critérios de teste baseados em grafos, tais como todos-os-nós ou todos-os-ramos, e transições inválidas são consideradas. Andrews et al. [3] sugerem que o testador faça as escolhas quanto a critérios, por exemplo, de acordo com uma análise de custo-benefício, sua experiência e domínio de conhecimento. A partir daí a sequência de teste pode ser gerada automaticamente. Uma sequência de teste é uma sequência de ramos da MEF e suas anotações. Para exemplificar, seguem duas sequências de teste, considerando a cobertura de cada transição de uma MEF, para o serviço do usuário de acordo com a Figura 8.9 e a Tabela 8.4:</p>
+  
+        <p class="lst1"><span class="courier">• SS1; f; IA; h; SS2; i; IA; h; SS2</span></p>
+  
+        <p class="lst1"><span class="courier">• SS1; g; R; h; SS2; j; R; h; SS2</span></p>
+  
+        <p class="pBodyT">As sequências de teste definem os requisitos de teste. O próximo passo é a seleção dos valores de entrada específicos de acordo com esses requisitos de teste. Esta seleção pode ser feita de forma aleatória.</p>
+  
+        <p class="pBody">Segundo Li et al. [16], uma vantagem da abordagem é que a obtenção da página <em>Web </em>lógica pode ser feita de forma automática. Uma enorme dificuldade de aplicar essa abordagem está na construção da MEF que tem que ser realizada de forma manual, tornando difícil a completa automatização do processo.</p>
+  
+        <h2 class="h2Tit" id="sigil_toc_id_123"><strong>8.4 Teste baseado em defeitos</strong></h2>
+  
+        <p class="pNoRec">O teste baseado em defeitos tem sido utilizado para testar diferentes aspectos de uma aplicação <em>Web</em>. Os tipos mais utilizados são: teste de mutação e injeção de erros.</p>
+  
+        <h3 class="h3TitSub" id="sigil_toc_id_124"><strong>8.4.1 Teste de mutação</strong></h3>
+  
+        <p class="pNoRec">O teste de mutação permite a geração de casos de teste para detectar erros específicos de uma aplicação <em>Web</em>. Por exemplo, erros em servidores podem ocorrer devido a dados inválidos recebidos ou arquivos ausentes, geralmente causados por falta de validação das entradas do usuário. Outros problemas, levando em conta o lado do cliente também precisam ser considerados como <em>links </em>quebrados ou HTML inválidos. As abordagens de teste de mutação existentes na literatura propõem operadores de mutação que procuram descrever defeitos associados a estes tipos de problemas. Entre os contextos de aplicação destas abordagens, as quais variam, destacam-se os seguintes: teste da interação entre componentes <em>Web </em>considerando XML [15], <em>Java Server Pages </em>(JSP) e <em>Java Servlets </em>[26], teste de esquemas [9] e teste de serviços <em>Web </em>considerando mensagens SOAP [1, 24, 33]. As principais ideias dessas abordagens são resumidas a seguir.</p>
+  
+        <p class="pBody">O trabalho de Lee e Offutt [15] foi um dos primeiros trabalhos a propor operadores para mutação de interação entre componentes <em>Web</em>. Um componente <em>Web </em>é definido como qualquer processo de software ou combinações de processos executados na <em>Web</em>, como <em>Java Server Pages</em>, <em>Java Servlets</em>, <em>JavaScripts</em>, <em>Active Server Pages</em>, bases de dados e outros.</p>
+  
+        <p class="pBodyB">Um modelo de interação <em>MI </em>é estabelecido, composto da DTD (<em>Document Type Definition</em>) que representa as mensagens XML de requisção e de resposta, além de restrições XML. Mensagens mutantes são geradas aplicando-se duas classes de operadores, que são instanciadas de <em>MI</em>. Portanto, os operadores podem variar em diferentes tipos de interação, pois são criados dependendo do tipo de mensagem estabelecida em <em>MI</em>. As duas classes de operadores são:</p>
+  
+        <p class="lst1"><span class="bull">•</span><span class="courier"> NOT memberOf </span>– criada da restrição <em>memberOf</em>, relacionada aos filhos de um elemento da mensagem XML; e</p>
+  
+        <p class="lst1"><span class="bull">•</span><span class="courier"> NOT lenOf </span>– criada da restrição <em>lenOf</em>, associada ao tamanho (número de caracteres na <em>string</em>) do conteúdo de um elemento da mensagem XML.</p>
+  
+        <p class="pBodyTB">Um caso de teste para uma interação é uma mensagem mutante, na qual um operador de mutação foi aplicado. O resultado obtido com a execução (envio) das mensagens XML mutantes é analisado. Como exemplo, considere uma aplicação <em>Web </em>que busca informações em uma base de dados e que recebe como entrada o nome de usuário e uma senha, a serem validados. A mutação de interação poderia ser aplicada na mensagem de requisição de validação do usuário. A classe genérica do operador de mutação <span class="courier">NOT memberOf </span>poderia ser empregada no elemento usuário associado ao elemento senha. A classe genérica do operador de mutação <span class="courier">NOT lenOf </span>poderia ser empregada no elemento senha, supondo que esse elemento tenha sido especificado com <em>lenOf</em><em> </em>igual a seis. A Figura 8.11 mostra mensagens XML de requisição original e mutantes, conforme os operadores de mutaç ao <span class="courier">NOT memberOf </span>e <span class="courier">NOT lenOf</span>, e as mensagens XML de resposta correspondentes.</p>
+  
+        <table class="tab1" id="table078">
+          <colgroup>
+            <col />
+  
+            <col />
+          </colgroup>
+  
+          <tbody>
+            <tr class="tab1">
+              <td class="tab1 celAlT cel1">
+                <p class="tbBodyL"><strong>Mensagem de requisição original</strong></p>
+  
+                <p class="tbCourier">&lt;?xml version=1.0?&gt;</p>
+  
+                <p class="tbCourier">&lt;requisicao&gt;</p>
+  
+                <p class="tbCourier">  &lt;usuario&gt;Pedro&lt;/usuario&gt;</p>
+  
+                <p class="tbCourier">  &lt;senha&gt;Rs12aM&lt;/senha&gt;</p>
+  
+                <p class="tbCourier">&lt;/requisicao&gt;</p>
+              </td>
+  
+              <td class="tab1 celAlT cel1">
+                <p class="tbBodyL"><strong>Mensagem de resposta</strong></p>
+  
+                <p class="tbCourier">&lt;?xml version=1.0?&gt;</p>
+  
+                <p class="tbCourier">&lt;resposta&gt;</p>
+  
+                <p class="tbCourier">  &lt;validacao&gt;aceita&lt;/validacao&gt;</p>
+  
+                <p class="tbCourier">  &lt;usuario&gt;Pedro&lt;/usuario&gt;</p>
+  
+                <p class="tbCourier">&lt;/resposta&gt;</p>
+              </td>
+            </tr>
+  
+            <tr class="tab1">
+              <td class="tab1 celAlT cel1">
+                <p class="tbBodyL"><strong>Mensagem de requisição mutante aplicando o ope-</strong></p>
+  
+                <p class="tbBodyL"><strong>rador NOT memberOf</strong></p>
+  
+                <p class="tbCourier">&lt;?xml version=1.0?&gt;</p>
+  
+                <p class="tbCourier">&lt;requisicao&gt;</p>
+  
+                <p class="tbCourier">  &lt;usuario&gt;Paulo&lt;/usuario&gt;</p>
+  
+                <p class="tbCourier">  &lt;senha&gt;Rs12aM&lt;/senha&gt;</p>
+  
+                <p class="tbCourier">&lt;/requisicao&gt;</p>
+              </td>
+  
+              <td class="tab1 celAlT cel1">
+                <p class="tbBodyL"><strong>Mensagem de resposta</strong></p>
+  
+                <p class="tbCourier">&lt;?xml version=1.0?&gt;</p>
+  
+                <p class="tbCourier">&lt;resposta&gt;</p>
+  
+                <p class="tbCourier">  &lt;validacao&gt;negada&lt;/validacao&gt;</p>
+  
+                <p class="tbCourier">  &lt;usuario&gt;Paulo&lt;/usuario&gt;</p>
+  
+                <p class="tbCourier">&lt;/resposta&gt;</p>
+              </td>
+            </tr>
+  
+            <tr class="tab1">
+              <td class="tab1 celAlT cel1">
+                <p class="tbBodyL"><strong>Mensagem de requisição mutante aplicando o ope-</strong></p>
+  
+                <p class="tbBodyL"><strong>rador NOT lenOf</strong></p>
+  
+                <p class="tbCourier">&lt;?xml version=1.0?&gt;</p>
+  
+                <p class="tbCourier">&lt;requisicao&gt;</p>
+  
+                <p class="tbCourier">  &lt;usuario&gt;Pedro&lt;/usuario&gt;</p>
+  
+                <p class="tbCourier">  &lt;senha&gt;Rs12&lt;/senha&gt;</p>
+  
+                <p class="tbCourier">&lt;/requisicao&gt;</p>
+              </td>
+  
+              <td class="tab1 celAlT cel1">
+                <p class="tbBodyL"><strong>Mensagem de resposta</strong></p>
+  
+                <p class="tbCourier">&lt;?xml version=1.0?&gt;</p>
+  
+                <p class="tbCourier">&lt;resposta&gt;</p>
+  
+                <p class="tbCourier">  &lt;validacao&gt;negada&lt;/validacao&gt;</p>
+  
+                <p class="tbCourier">  &lt;usuario&gt;Pedro&lt;/usuario&gt;</p>
+  
+                <p class="tbCourier">&lt;/resposta&gt;</p>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+  
+        <p class="pLegFig">Figura 8.11 – Mensagens XML de requisição e resposta.</p>
+  
+        <p class="pBody">O teste de mutação de interação também tem sido empregado no contexto de serviços <em>Web </em>[24]. Nessa abordagem, a interação entre pares de serviços <em>Web </em>é testada com mutação de mensagens, por meio de chamada de procedimento remota (<em>Remote Procedure Call </em>– RPC) ou documento XML, usando SOAP. A mensagem XML é modificada de duas formas nomeadas pelos autores como, respectivamente, perturbação de valor de dados e perturbação de interação.</p>
+  
+        <p class="pBody">A perturbação de valor de dados (<em>Data Value Perturbation </em>– DVP) altera o conteúdo de elementos em mensagens SOAP, considerando as definições feitas para os dados dos elementos no esquema XML e aplicando valores limites para tipos primitivos de dados, como: <em>decimal</em>, <em>float</em>, <em>double</em>, <em>string </em>e <em>boolean</em>. Os casos de teste são criados por alterações dependentes do tipo de dado. Por exemplo, elementos do tipo numérico podem sofrer algumas alterações de valores com operações aritméticas. Elementos do tipo <em>string </em>podem ser modificados em relação aos tamanhos mínimo ou máximo permitidos para o seu conteúdo, conforme a definição especificada no esquema associado à mensagem XML.</p>
+  
+        <p class="pBody">A perturbação de interação altera mensagens em RPC (mensagens com valores de argumentos para funções remotas) e em comunicação de dados (mensagens cuja finalidade é transferir dados).</p>
+  
+        <p class="pBody">A perturbação de comunicação RPC (<em>RPC Communication Perturbation</em>) baseia-se no teste do uso de dados (valores usados dentro de programas) e no teste do uso de SQL (valores usados como entrada para uma consulta em uma base de dados). Esses testes aplicam operadores de mutação para fazer pequenas alterações nos valores dos dados, ou seja, no conteúdo dos elementos das mensagens XML de comunicação. Dentre estes operadores, destaca-se o operador chamado Unauthorized(<em>str</em>), que troca o valor de <em>str </em>por <em>str OR </em>¨ 1¨ = ¨ 1¨ .</p>
+  
+        <p class="pBody">Considerando ainda a mesma aplicação <em>Web </em>do exemplo anterior, suponha que a validação do usuário e da senha seja realizada por meio de mensagem SOAP, na qual os conteúdos dos elementos relacionados a usuário e senha são usados em uma consulta SQL. Se a consulta retornar 1, nome e senha são validados. Entretanto, a parte WHERE da cláusula SQL enviada ao servidor será sempre avaliada como verdadeira, visto que a condição ¨ 1¨ = ¨ 1¨ é sempre satisfeita. Isso fará com que um usuário indevido tenha acesso a todos os dados, se a aplicação não tiver sido planejada considerando este tipo de ataque. A Figura 8.12 mostra as mensagens SOAP de requisição original e mutante, conforme o operador de mutação <span class="courier">Unauthorized()</span>, e a consulta SQL usando o conteúdo modificado por esse operador de mutação.</p>
+  
+        <p class="pBody">A pertubação de comunicação de dados DCP (<em>Data Communication Perturbation</em>) deriva documentos XML dos tipos de relacionamentos e de dados definidos no esquema da aplicação descrito por um modelo formal RTG (<em>Regular Tree Grammar</em>). Os casos de teste, documentos XML derivados, visam checar a quantidade mínima e máxima de ocorrências de um elemento de acordo com o RTG, bem como os tipos de dados desses elementos.</p>
+  
+        <p class="pBody">Outros operadores para o teste baseado em pertubação de serviços <em>Web </em>e uma ferramenta de suporte chamada SMAT-WS são descritos em [1]. O teste baseado em mutação de serviços <em>Web </em>também é apoiado pela ferramenta WSeTT (<em>Web Service </em><em>Testing Tool</em>) [33].</p>
+  
+        <p class="pBody">O modelo RTG também é utilizado pela abordagem de Emer et al. [9] para o teste de esquemas, a qual permite a detecção de defeitos em esquemas de documentos XML por meio de consultas a documentos XML válidos em relação ao esquema em teste. A abordagem considera que esquemas defeituosos podem validar dados incorretamente e provocar uma falha na aplicação <em>Web</em>.</p>
+  
+        <p class="pBody">Defeitos que podem ser encontrados em um esquema estão associados aos erros mais comuns cometidos na fase de desenvolvimento ou durante a evolução de um esquema, por causa de atualizações ocorridas no documento XML associado ao esquema. Estão relacionados à definição incorreta ou à definição ausente de restrições aos dados armazenados em documentos XML. Essas restrições são de três classes: em atributos, em elementos, e em dados.</p>
+  
+        <p class="pBodyB">A abordagem definida por Emer et al. [9] é implementada pela ferramenta XTool [23]. Cada esquema é representado por um modelo RTG estendido. Para um modelo RTG, são gerados diversos esquemas mutantes considerando os defeitos típicos encontrados nesse tipo de aplicação. O caso de teste derivado para matar um esquema mutante é composto de um documento XML e de uma consulta escrita em linguagem de consulta para documento XML, nesse caso, a linguagem de consulta <em>XQuery </em>[13] é empregada. Essas consultas são definidas de acordo com as classes de defeito previamente introduzidas, ou seja, cada defeito está relacionado a uma consulta, cujo resultado permite que o defeito seja revelado. Portanto, existem consultas predefinidas que são instanciadas para documentos XML distintos e, consequentemente, para um elemento ou atributo específico. A próxima etapa é realizar o teste executando as consultas aos documentos XML mutantes e analisando os resultados obtidos. O resultado obtido pela consulta deve ser comparado com a especificação do resultado esperado, que pode ser extraído da especificação do esquema em teste ou da aplicação <em>Web </em>que usa o documento XML relacionado ao esquema em teste.</p>
+  
+        <table class="tab1" id="table079">
+          <colgroup>
+            <col />
+          </colgroup>
+  
+          <tbody>
+            <tr class="tab1">
+              <td class="tab1 cel1 cel1">
+                <p class="tbBodyL"><strong>Corpo da mensagem SOAP de requisição original</strong></p>
+  
+                <p class="tbCourier">...............</p>
+  
+                <p class="tbCourier">&lt;soapenv:Body&gt;</p>
+  
+                <p class="tbCourier">&lt;adminLogin soapenv:encodingStyle= <a href="http://schemas.xmlsoap.org/soap/encoding/">“http://schemas.xmlsoap.org/soap/encoding/”&gt;</a></p>
+  
+                <p class="tbCourier">  &lt;arg0 xsi:type=”xsd:string”&gt;Pedro&lt;/arg0&gt;</p>
+  
+                <p class="tbCourier">  &lt;arg1 xsi:type=”xsd:string”&gt;Rs12aM&lt;/arg1&gt;</p>
+  
+                <p class="tbCourier">&lt;/adminLogin&gt;</p>
+  
+                <p class="tbCourier">&lt;/soapenv:Body&gt;</p>
+  
+                <p class="tbCourier">...............</p>
+              </td>
+            </tr>
+  
+            <tr class="tab1">
+              <td class="tab1 cel1 cel1">
+                <p class="tbBodyL"><strong>Corpo da mensagem SOAP de requisição mutante, após </strong><strong>aplicação do operador de mutação Unauthorized()</strong></p>
+  
+                <p class="tbCourier">...............</p>
+  
+                <p class="tbCourier">&lt;soapenv:Body&gt;</p>
+  
+                <p class="tbCourier">&lt;adminLogin soapenv:encodingStyle= <a href="http://schemas.xmlsoap.org/soap/encoding/">“http://schemas.xmlsoap.org/soap/encoding/”&gt;</a></p>
+  
+                <p class="tbCourier">  &lt;arg0 xsi:type=”xsd:string”&gt;Pedro&lt;/arg0&gt;</p>
+  
+                <p class="tbCourier">  &lt;arg1 xsi:type=”xsd:string”&gt;Rs12aM “OR” 1 “=” 1&lt;/arg1&gt;</p>
+  
+                <p class="tbCourier">&lt;/adminLogin&gt;</p>
+  
+                <p class="tbCourier">&lt;/soapenv:Body&gt;</p>
+  
+                <p class="tbCourier">...............</p>
+              </td>
+            </tr>
+  
+            <tr class="tab1">
+              <td class="tab1 cel1 cel1">
+                <p class="tbBodyL"><strong>Consulta SQL com conteúdo modificado pelo operador de mutação </strong><span class="courier"><strong>Unauthorized</strong>()</span></p>
+  
+                <p class="tbCourier">SELECT usuario FROM usuarios</p>
+  
+                <p class="tbCourier">WHERE usuario=”Pedro” AND senha=”Rs12aM” OR “1”=”1”</p>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+  
+        <p class="pLegFig">Figura 8.12 – Corpo de mensagem SOAP e Consulta SQL.</p>
+  
+        <p class="pBodyB">Em outro trabalho mais recente, Praphamontripong e Offutt [26] propuseram um conjunto de 11 operadores de mutação, específicos para JSP e Java Servlets, implementados em uma ferramenta chamada webMuJava. Os casos de teste são sequências de requisições escritos em HttpUnit, HtmlUnit e Java. As respostas obtidas do servidor são analisadas como resultados do teste. Os operadores são classificados nas duas categorias descritas a seguir:</p>
+  
+        <p class="lst1"><span class="bull">•</span> Operadores que realizam modificações em aplicações HTML – esta categoria inclui operadores que realizam modificações em <em>links </em>HTML. Por exemplo, o valor do atributo de “<em>&lt; ahref </em>=<em>&gt;</em>” é substituído por um outro endereço no mesmo domínio ou é removido. Outros comandos, como o <em>form</em>, também podem sofrer alterações similares, assim como comandos <em>include</em>, <em>GET </em>e <em>POST </em>.</p>
+  
+        <p class="lst1"><span class="bull">•</span> Operadores que realizam modificações em aplicações JSP – esta categoria inclui operadores que modificam ou removem o destino de um redirecionamento especificado no comando “<em>&lt; JSP </em>: <em>forward &gt;</em>”.</p>
+  
+        <h3 class="h3TitSub" id="sigil_toc_id_125"><strong>8.4.2 Injeção de erros</strong></h3>
+  
+        <p class="pNoRec">Trabalhos que são baseados em varredura (<em>Scanning</em>) e rastreamento (<em>Crawling</em>) consideram algumas vulnerabilidades típicas às quais uma aplicação <em>Web </em>está sujeita. Essas vulnerabilidades, embora possam causar enormes prejuízos, principalmente com relação à segurança da aplicação, são em sua maioria fáceis de checar. Entretanto, estão relacionadas a defeitos que o programador não considera durante o desenvolvimento. Na verdade, nem pensa a respeito deles.</p>
+  
+        <p class="pBody">Essas vulnerabilidades estão associadas a um fluxo de dados na aplicação que está incorreto e provoca um comportamento indesejado. O programador deve precaver-se implementando tratamento adequado para os dados, monitoramentos e análises dos mesmos. A técnica mais utilizada para detectar essas vulnerabilidades e ou testar essa implementação é a injeção de erros.</p>
+  
+        <p class="pBody">Um tipo de vulnerabilidade considerado pela maioria dos trabalhos é o relacionado a consultas SQL, capturado pelo operador <span class="courier">Unauthorized</span>(<em>str</em>) e descrito na seção anterior. Outro tipo bastante considerado está relacionado a <em>scripts </em>que cruzam diferentes sites, conhecido por XSS (<em>Cross-Site</em><em> Scripting</em>). Para exemplificar esse tipo de vulnerabilidade, considere o seguinte cenário [32]. Um site de compras visando à publicidade oferece um fórum para discussão sobre seus produtos e lançamentos. Mensagens dos usuários são armazenadas em uma base de dados via CGI (<em>Common Gateway Interface</em>). Quando um usuário envia uma requisição para ver as mensagens postadas, o CGI recupera as mensagens e gera como resposta uma página enviada ao cliente. Um <em>hacker </em>pode postar mensagens contendo um <em>script </em>malicioso, que poderá provocar prejuízos na máquina do usuário que irá visualizar as mensagens postadas. Para contornar o problema, muitos <em>browsers </em>não permitem a execução de <em>scripts </em>que não sejam os do servidor, mas alguns <em>scripts </em>podem quebrar esses mecanismos de segurança.</p>
+  
+        <p class="pBody">WAVES (<em>Web Applicatin Vunerability and Error Scanner</em>) [11], SecuBat [12] e CRAWL-JAX [22] são ferramentas que checam ambos os tipos de vulnerabilidades.</p>
+  
+        <h2 class="h2Tit" id="sigil_toc_id_126"><strong>8.5 Teste baseado em sessões do usuário</strong></h2>
+  
+        <p class="pNoRecB">Uma sessão do usuário tem início quando é feita uma requisição a um novo endereço de IP, que é recebido pelo servidor, e termina quando se deixa o site ou o tempo expira [7]. O teste baseado em sessão do usuário é uma técnica de teste funcional que seleciona casos de teste de uma lista de interações realizadas pelo usuário. Essas interações envolvem as URLs e pares nome-valor de atributos ou <em>cookies </em>que servem para gerar os casos de teste [16]. Na literatura, podem ser encontrados diversos trabalhos [5, 7, 8, 25, 30, 28, 29, 34] que abordam o teste baseado em sessões do usuário. O trabalho de Elbaum et al. [7] propõe três técnicas diferentes para gerar casos de teste da sessão do usuário. Considerando <em>m </em>sessões de usuário <em>U</em><span class="courier">_ </span><em>1</em>,<em>U</em><span class="courier">_</span><em>2</em>, ..., <em>U</em><span class="courier">_</span><em>m</em>, com <em>n </em>requisições <em>r</em><span class="courier">_</span><em>1</em>,<em>r</em><span class="courier">_</span><em>2</em>, ..., <em>r</em><span class="courier">_</span><em>n</em>, sendo que cada requisição possui uma URL e um par de atributo-valor. As técnicas propostas são as seguintes:</p>
+  
+        <p class="lst1"><span class="bull">1.</span> Uso direto dos dados de cada sessão do usuário; o resultado é um conjunto de <em>m </em>casos de teste, um para cada sessão do usuário.</p>
+  
+        <p class="lst1"><span class="bull">2.</span> Uso de uma mistura de dados de sessões de usuários; o resultado é um conjunto de <em>m </em>casos de teste gerados de um conjunto de dados misturados de diferentes sessões de usuários.</p>
+  
+        <p class="lst1"><span class="bull">3.</span> Uso de uma mistura de requisições regulares com alguma alteração; o resultado é um conjunto de <em>m </em>casos de teste obtidos de sessões de usuários gerados com alguma modificação, tal como remover de forma aleatória algum caractere de um par de atributo-valor, o que pode levar à exploração de um cenário diferente.</p>
+  
+        <p class="pBodyT">É importante ressaltar que essas técnicas capturam a interação do usuário automaticamente para derivar os casos de teste, diferentemente de outras técnicas, nas quais as interações são criadas pelo testador. Assim sendo, Elbaum et al. [7] também propõem a integração entre o teste baseado em sessões de usuário com a técnica estrutural, como a abordagem de Ricca e Tonella [27], obtendo um técnica de teste híbrida, que permite a redução dos custos de seleção de dados de teste.</p>
+  
+        <p class="pBody">O teste baseado em sessões do usuário pode revelar certos tipos de defeitos que não são revelados por técnicas de teste estrutural [7]. Ou seja, do mesmo modo que ocorre em aplicações tradicionais, as técnicas de teste são complementares. Além disso, foi possível observar que as técnicas baseadas em sessões de usuário não podem revelar defeitos relacionados a dados de entrada raros; e que a eficácia é maior com o aumento do número de sessões do usuário, no entanto, isso acarreta em um aumento de custo e tempo para a execução do teste. A partir disto, é preciso pensar em formas de priorizar e reduzir o conjunto de casos de teste.</p>
+  
+        <p class="pBodyB">A redução de conjunto de teste ou a priorização de teste tem sido uma área de estudos que vem sendo explorada em diferentes contextos de teste [5, 7, 30, 28]. No trabalho de Elbaum et al. [7], é proposta a redução do conjunto de teste para as técnicas baseadas em sessão do usuário por meio de:</p>
+  
+        <p class="lst1"><span class="bull">•</span> uma heurística usada para selecionar um subconjunto de teste <em>t </em>de um conjunto de teste <em>T </em>que tenha a mesma cobertura funcional de <em>T</em>; e</p>
+  
+        <p class="lst1"><span class="bull">•</span> um agrupamento de casos de teste, no qual casos de teste similares estão em um mesmo grupo e um conjunto reduzido de casos de teste é gerado pela seleção de um caso de teste de cada grupo.</p>
+  
+        <p class="pBodyT">No teste baseado em sessão do usuário, a priorização pode ser realizada, por exemplo, pelo tamanho do teste ou pela frequência de aparecimento de sequências de requisições. Segundo Sampath et al. [30, 28], a eficácia do critério de priorização depende do contexto, e a escolha do critério depende da meta do testador e das características da aplicação <em>Web</em>, portanto, diferentes estratégias de priorização podem ser empregadas a fim de obter um resultado positivo na detecção de defeitos.</p>
+  
+        <h2 class="h2Tit" id="sigil_toc_id_127"><strong>8.6 Considerações finais</strong></h2>
+  
+        <p class="pNoRec">As aplicações <em>Web </em>tornaram-se indispensáveis na nossa sociedade. As diferentes tecnologias envolvidas evoluem rapidamente e contribuem para aumentar a complexidade dessas aplicações, o que traz dificuldades e aumenta a importância do teste nesse contexto.</p>
+  
+        <p class="pBody">As propostas descritas neste capítulo podem ser vistas como complementares. Observa-se que são, em muitos casos, dependentes da tecnologia envolvida na aplicação em teste, uma tecnologia particular requer um tipo de teste específico. Outro ponto a ser ressaltado é que cada uma delas pode ser empregada com um propósito diferente. Por exemplo, o teste baseado em mutação e injeção de erros auxiliam na detecção de brechas de segurança nas aplicações, fornecendo entradas “insanas” que poderão mostrar vulnerabilidades com as quais o programador não se preocupa, e outros tipos de defeitos introduzidos durante o desenvolvimento. As propostas baseadas em modelos de comportamento ou em grafos permitem a utilização de critérios estruturais. O teste baseado em sessões do usuário permite derivar casos de teste mais relacionados à funcionalidade do software para checar se a aplicação está de acordo com sua especificação.</p>
+  
+        <p class="pBody">Observa-se atualmente uma tendência em utilizar essas propostas de maneira integrada [6]. Por exemplo, utilizar o teste baseado em modelos em combinação com o teste baseado em sessões do usuário. Outros tipos de teste que também permitem combinação com diferentes técnicas e critérios são encontrados na literatura. Em muitos casos, aplicam alguma técnica de geração de dados de teste (apresentadas no Capítulo 12): geração aleatória de dados de teste [4], geração com execução simbólica, ou uma combinação desta com execução dinâmica, chamada de <em>concolic testing </em>[31, 35], ou ainda com algoritmos baseados em busca [2, 25], tais como Algoritmos Genéticos.</p>
+  
+        <p class="pBody">Outro desafio é o teste de aspectos relacionados a concorrência e sincronização. Com o uso cada vez mais crescente de tecnologias como o Ajax, a tendência é que o teste de aplicações com chamadas assíncronas receba mais atenção da comunidade de pesquisa [6]. A maioria dos trabalhos aborda JavaScript e DOM, algumas linguagens têm sido pouco exploradas, como CSS.</p>
+  
+        <p class="pBody">Outro ponto a ser explorado em trabalhos futuros de pesquisa diz respeito a implementação de ferramentas e condução de experimentos. A maioria das ferramentas disponíveis são apenas protótipos e não se encontram disponíveis para uso. Garousi et al. [10] apontam para a necessidade de a comunidade construir um repositório de artefatos de aplicações <em>Web </em>que auxilie na avaliação experimental de novas propostas.</p>
+  
+        <h2 class="h2Tit" id="sigil_toc_id_128"><strong>Referências</strong></h2>
+  
+        <p class="pRef"><span class="bullRef">[1] </span> L. F. de Almeida e S. R. Vergilio. “Exploring Perturbation Based Testing for Web Services”, In: <em>ICWS’06. International Conference on Web Services</em>. 2006, pp. 717–726.</p>
+  
+        <p class="pRef"><span class="bullRef">[2] </span> N. Alshahwan e M. Harman. “Automated web application testing using search based software engineering”, In: <em>26th IEEE/ACM</em><em> International Conference on Automated Software Engineering <img class="imgObj2" alt="" src="../Images/1.png" />ASE<img class="imgObj2" alt="" src="../Images/2.png" /></em>. 2011, pp. 3–12.</p>
+  
+        <p class="pRef"><span class="bullRef">[3] </span> A. A. Andrews, J. Offutt e R. T. Alexander. “Testing Web applications by modeling with FSMs”, In: <em>Software &amp; Systems Modeling </em>4.3 (2005), pp. 326–345.</p>
+  
+        <p class="pRef"><span class="bullRef">[4] </span> S. Artzi et al. “A Framework for Automated Testing of JavaScript Web Applications”, In: <em>33rd </em><em>International Conference on Software Engineering <img class="imgObj2" alt="" src="../Images/1.png" />ICSE<img class="imgObj2" alt="" src="../Images/2.png" /></em>. 2011, pp. 571–580.</p>
+  
+        <p class="pRef"><span class="bullRef">[5] </span> G. A. Di Lucca, A. R. Fasolino e P. Tramontana. “A Technique for Reducing User Session Data Sets in Web Application Testing”, In: <em>Eighth IEEE International Symposium on Web Site Evolution, WSE’06</em>. 2006, pp. 7–13.</p>
+  
+        <p class="pRef"><span class="bullRef">[6] </span> S. Dogan, A. Betin-Can e V. Garousi. “Web application testing: A systematic literature review”, In: <em>Journal of Systems and Software </em>91.0 (2014), pp. 174–201.</p>
+  
+        <p class="pRef"><span class="bullRef">[7] </span> S. Elbaum, S. Karre e G. Rothermel. “Improving web application testing with user session data”, In: <em>25th International Conference on Software Engineering</em>. 2003, pp. 49– 59.</p>
+  
+        <p class="pRef"><span class="bullRef">[8] </span> S. Elbaum et al. “Leveraging user-session data to support Web application testing”, In: <em>IEEE Transactions on Software Engineering </em>31.3 (2005), pp. 187–202.</p>
+  
+        <p class="pRef"><span class="bullRef">[9] </span> M. C. F. P. Emer, S. R. Vergilio e M. Jino. “A Testing Approach for XML Schemas”, In: <em>XXIX Annual International Computer Software and Applications Conference, COMP-SAC 2005 – QATWBA 2005</em>. Vol. 2. IEEE Press, jul. de 2005, pp. 57–62.</p>
+  
+        <p class="pRef"><span class="bullRef">[10] </span> V. Garousi et al. “A systematic mapping study of web application testing”, In: <em>Information and Software Technology </em>55.8 (2013), pp. 1.374–1.396.</p>
+  
+        <p class="pRef"><span class="bullRef">[11] </span> Y. W. Huang et al. “Web Application Security Assessment by Fault Injection and Behavior Monitoring”, In: <em>12th International Conference on World Wide Web</em>. WWW ’03. New York, NY, USA: ACM, 2003, pp. 148–159.</p>
+  
+        <p class="pRef"><span class="bullRef">[12] </span> S. Kals et al. “SecuBat: A Web Vulnerability Scanner”, In: <em>In International Conference on World Wide Web <img class="imgObj2" alt="" src="../Images/5.png" /></em><a href="http://WWW/"><em>WWW</em></a>. Press, 2006, pp. 247–256.</p>
+  
+        <p class="pRef"><span class="bullRef">[13] </span> H. Katz. <em>XQuery from the Experts:A Guide to the W3C XML Query Language</em>. 1<sup>a </sup>ed. Addison-Wesley, set. de 2003, p. 484.</p>
+  
+        <p class="pRef"><span class="bullRef">[14] </span> D. C. Kung, C. H. Liu e P. Hsia. “An Object-Oriented Web Test Model for Testing Web Applications”, In: <em>XXIV International Computer Software and Applications </em><em>Conference – COMPSAC’00</em>. Washington, DC, USA: IEEE Computer Society, out. de 2000, pp. 537– 542.</p>
+  
+        <p class="pRef"><span class="bullRef">[15] </span> S. C. L. Lee e J. Offutt. “Generating Test Cases for XML-Based Web Component Interactions Using Mutation Analysis”, In: <em>XII International Symposium on Software Reliability Engineering –</em><em> ISSRE’01</em>. Washington, DC, USA: IEEE Computer Society, nov. de 2001, p. 200.</p>
+  
+        <p class="pRef"><span class="bullRef">[16] </span> Y. F. Li, P. K. Das e D. L. Dowe. “Two decades of Web application testing: A survey of recent advances”, In: <em>Information Systems </em>43.0 (2014), pp. 20–54.</p>
+  
+        <p class="pRef"><span class="bullRef">[17] </span> C. H. Liu, D. C. Kung e P. Hsia. “Object-based data flow testing of web applications”, In: <em>I Asia-Pacific Conference on Quality Software</em>. IEEE Press, out. de 2000, pp. 7–16.</p>
+  
+        <p class="pRef"><span class="bullRef">[18] </span> C. H. Liu et al. “Structural Testing of Web Applications”, In: <em>XI International Symposium on Software Reliability Engineering</em>. IEEE Press, out. de 2000, pp. 84–96.</p>
+  
+        <p class="pRef"><span class="bullRef">[19] </span> G. A. Di Lucca e A. R. Fasolino. “Testing Web-based applications: The state of the art and future trends”, In: <em>Information and Software Technology </em>48.12 (2006), pp. 1.172– 1.186.</p>
+  
+        <p class="pRef"><span class="bullRef">[20] </span> G. A. Di Lucca, A. R. Fasolino e P. Tramontana. “Reverse engineering web applications: the WARE approach”, In: <em>Journal of Software Maintenance and</em><em> Evolution: Research and Practice </em>16.1-2 (2004), pp. 71–101.</p>
+  
+        <p class="pRef"><span class="bullRef">[21] </span> G. Di Lucca, A. Fasolino e F. Faralli. “Testing Web Applications”, In: <em>ICSM ’02: Proceedings </em><em>of the International Conference on Software Maintenance <img class="imgObj2" alt="" src="../Images/1.png" />ICSM’02<img class="imgObj2" alt="" src="../Images/2.png" /></em>. Washington, DC, USA: IEEE Computer Society, out. de 2002, pp. 310–319.</p>
+  
+        <p class="pRef"><span class="bullRef">[22] </span> A. Mesbah, A. van Deursen e S. Lenselink. “Crawling Ajax-Based Web Applications Through Dynamic Analysis of User Interface State Changes”, In: <em>ACM Trans. Web </em>6.1 (2012), pp. 1–30.</p>
+  
+        <p class="pRef"><span class="bullRef">[23] </span> I. F. Nazar et al. “XTool: Uma Ferramenta de Teste Baseado em Defeitos para Esquemas de Dados”, In: <em>Workshop de Teste e Tolerância a Falhas <img class="imgObj2" alt="" src="../Images/1.png" />WTF<img class="imgObj2" alt="" src="../Images/2.png" /></em>. 2009, pp. 85–98.</p>
+  
+        <p class="pRef"><span class="bullRef">[24] </span> A. J. Offutt e W. Xu. “Generating test cases for web services using data perturbation”, In: <em>ACM SIGSOFT Software Engineering Notes </em>29.5 (set. de 2004), pp. 1–10.</p>
+  
+        <p class="pRef"><span class="bullRef">[25] </span> X. Peng e L. Lu. “A new approach for session-based test case generation by GA”, In: <em>IEEE 3rd International Conference on Communication Software and </em><em>Networks <img class="imgObj2" alt="" src="../Images/1.png" />ICCSN<img class="imgObj2" alt="" src="../Images/2.png" /></em>. 2011, pp. 91–96.</p>
+  
+        <p class="pRef"><span class="bullRef">[26] </span> U. Praphamontripong e J. Offutt. “Applying Mutation Testing to Web Applications”, In: <em>Third International Conference on Software Testing, </em><em>Verification, and Validation Workshops</em>. ICSTW’10. Washington, DC, USA: IEEE Computer Society, 2010, pp. 132–141.</p>
+  
+        <p class="pRef"><span class="bullRef">[27] </span> F. Ricca e P. Tonella. “Analysis and testing of Web applications”, In: <em>XXIII International Conference on Software Engineering – ICSE’01</em>. Toronto, Ontario, Canada: IEEE Computer Society, maio de 2001, pp. 25–34.</p>
+  
+        <p class="pRef"><span class="bullRef">[28] </span> S. Sampath et al. “A scalable approach to user-session based testing of Web applications through concept analysis”, In: <em>19th International Conference on Automated Software Engineering</em>. 2004, pp. 132–141.</p>
+  
+        <p class="pRef"><span class="bullRef">[29] </span> S. Sampath et al. “Applying Concept Analysis to User-Session-Based Testing of Web Applications”, In: <em>IEEE Transactions on Software Engineering </em>33.10 (2007), pp. 643– 658.</p>
+  
+        <p class="pRef"><span class="bullRef">[30] </span> S. Sampath et al. “Prioritizing User-Session-Based Test Cases for Web Applications Testing”, In: <em>1st International Conference on Software </em><em>Testing, Verification, and Validation</em>. 2008, pp. 141–150.</p>
+  
+        <p class="pRef"><span class="bullRef">[31] </span> P. Saxena et al. “A Symbolic Execution Framework for JavaScript”, In: <em>IEEE Symposium on Security and </em><em>Privacy</em>. SP ’10. Washington, DC, USA: IEEE Computer Society, 2010, pp. 513–528.</p>
+  
+        <p class="pRef"><span class="bullRef">[32] </span> L. K. Shar e H. B. K. Tan. “Defending against Cross-Site Scripting Attacks”, In: <em>Computer </em>45.3 (2012), pp. 55–62.</p>
+  
+        <p class="pRef"><span class="bullRef">[33] </span> A. L. S. Solino e S. R. Vergilio. “Mutation Based Testing of Web Services”, In: <em>IEEE Latin American Test Workshop <img class="imgObj2" alt="" src="../Images/5.png" />LATW09<img class="imgObj2" alt="" src="../Images/2.png" /></em>. 2009, pp. 1–6.</p>
+  
+        <p class="pRef"><span class="bullRef">[34] </span> S. Sprenkle et al. “An empirical comparison of test suite reduction techniques for usersession-based testing of Web applications”, In: <em>21st IEEE International Conference on Software Maintenance – ICSM’05</em>. 2005, pp. 587–596.</p>
+  
+        <p class="pRef"><span class="bullRef">[35] </span> G. Wassermann et al. “Dynamic Test Input Generation for Web Applications”, In: <em>International Symposium on Software Testing and Analysis</em>. ISSTA’08. New York, NY, USA: ACM, 2008, pp. 249–260.</p>
+  
+        <p class="pRef"><span class="bullRef">[36] </span> Y. Wu e A. J. Offutt. <em>Modeling and testing Web-based Applications</em>. Relatório Técnico ISE-TR-02-08. Fairfax, VA, USA: George Mason University, nov. de 2002, pp. 1–12.</p>
+      </div>
+    </section>
+  </body>
+  
+</html>
+  
