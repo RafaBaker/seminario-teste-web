@@ -1,5 +1,9 @@
 # Instruções para os agentes
 
+## Escopo das alterações
+
+Cada integrante é responsável pela própria parte do trabalho. Limite as edições às seções solicitadas pelo usuário. Antes de modificar outra seção ou a parte de outro integrante, explique a necessidade da alteração e obtenha autorização explícita do usuário.
+
 ## Template original
 
 Antes de atender a qualquer pedido neste repositório, consulte `terminal-theme/main.tex`. Use esse exemplo como referência para a estrutura dos slides e para os comandos e ambientes do tema Beamer. O arquivo principal da apresentação é `seminario.tex`.
