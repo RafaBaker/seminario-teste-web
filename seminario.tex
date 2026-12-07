@@ -199,79 +199,283 @@
 \end{frame}
 
 % 11
-\transicao{Teste Baseado em Modelos de Comportamento}{Mostre como o estado
-e a entrada determinam o próximo passo.}
+\transicao{Teste Baseado em Modelos de Comportamento}{Na biblioteca,
+a mesma ação pode levar a páginas diferentes. Use o estado atual e a
+entrada para prever o próximo passo.}
+
+\begin{frame}{O modelo orienta quais caminhos testar}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.45\textwidth}
+      \begin{tbox}{Motivação}
+        \begin{itemize}
+          \item A mesma ação pode abrir páginas diferentes.
+          \item A resposta depende da entrada e do estado atual.
+          \item O teste percorre um caminho e verifica as respostas previstas.
+        \end{itemize}
+      \end{tbox}
+    \end{column}
+    \begin{column}{.52\textwidth}
+      \begin{tbox}{Modelos da seção}
+        \textbf{Liu et al.}
+        \begin{itemize}
+          \item \textbf{PND} para navegação entre páginas.
+          \item \textbf{OSD e COSD} para estados e interações entre objetos.
+        \end{itemize}
+        \textbf{Andrews et al.}
+        \begin{itemize}
+          \item \textbf{MEFs hierárquicas} para modelar serviços e gerar sequências de teste.
+        \end{itemize}
+      \end{tbox}
+    \end{column}
+  \end{columns}
+  \src{Emer et al., seção 8.3}
+  \note{\textbf{0:45} \enspace Na biblioteca, clicar no mesmo link
+    pode abrir páginas diferentes conforme o valor selecionado. Já na
+    busca, o cliente precisa aguardar enquanto o servidor e o componente
+    processam a solicitação. Em Liu, o PND descreve a navegação e o COSD
+    combina os diagramas de estado dos objetos que interagem. A seguir,
+    Andrews organiza as máquinas de estados em níveis para derivar
+    sequências de teste.}
+\end{frame}
 
 % 12
-\begin{frame}{Uma busca pode levar a estados diferentes}
-  \centering
-  \begin{tikzpicture}
-    \node[caixa] (f) at (0,0) {Formulário de busca};
-    \node[caixa] (s) at (7,1) {Resultados};
-    \node[caixa] (n) at (7,-1) {Sem correspondência};
-    \draw[fluxo] (f.east) -- node[rotulo,above,sloped]{termo encontrado} (s.west);
-    \draw[fluxo] (f.east) -- node[rotulo,below,sloped]{termo ausente} (n.west);
-  \end{tikzpicture}
-  \note{\textbf{1:30} \enspace No diagrama de navegação de páginas,
-    ou PND, os estados são páginas-cliente e as transições representam
-    ligações. A mesma ação pode levar a destinos diferentes conforme
-    a condição. Use um termo cadastrado e outro ausente para exercitar
-    os dois ramos e conferir o que a aplicação indica em cada caso.}
+\begin{frame}{No PND, a entrada determina qual página abre}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.62\textwidth}
+      \includegraphics[width=\linewidth]{imagens-cap08/figura-8.04.jpg}
+    \end{column}
+    \begin{column}{.35\textwidth}
+      \textbf{Diagrama de navegação de páginas (PND)}
+      \begin{itemize}
+        \item Estados são páginas-cliente.
+        \item Setas representam ligações.
+      \end{itemize}
+      \begin{tbox}{Exemplo de defeito}
+        Com \texttt{var=b}, o modelo prevê B. Entretanto, a aplicação abre C.
+      \end{tbox}
+    \end{column}
+  \end{columns}
+  \src{Liu et al. em Emer et al., Fig. 8.4}
+  \note{\textbf{1:00} \enspace Liu et al. modelam a navegação entre
+    páginas e a interação dependente de estado entre objetos. Comece na
+    página A. A mesma ligação chega à mesma página servidora, que gera B
+    com var=b ou C com var=c. As condições estão entre colchetes. Execute
+    a ação com var=b e confira a página em que o usuário chegou. Se chegar
+    a C, o teste detecta o desvio no caminho.}
 \end{frame}
 
 % 13
-\begin{frame}{Os estados dos componentes influenciam a resposta}
-  \begin{block}{Traço de uma interação}
-    Cliente envia termo $\rightarrow$ servidor solicita busca
-    $\rightarrow$ BuscaBib devolve resultados $\rightarrow$ cliente recebe a página.
-  \end{block}
-  O COSD representa o comportamento dependente da interação entre objetos.
-  \note{\textbf{1:30} \enspace Um OSD, diagrama de estados de objeto,
-    descreve o comportamento de um objeto em função do seu estado.
-    O COSD compõe os diagramas dos objetos envolvidos. No traço
-    simplificado, a página-cliente passa de recebendo dados a aguardando
-    resposta. A página servidora processa, chama BuscaBib e devolve
-    a página de resultado. As sequências da árvore de teste derivada
-    do modelo permitem exercitar as interações.}
+\begin{frame}{O COSD mostra quem precisa aguardar a resposta}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.65\textwidth}
+      \includegraphics[width=\linewidth,height=6cm,keepaspectratio]{imagens-cap08/figura-8.05.jpg}
+    \end{column}
+    \begin{column}{.32\textwidth}
+      \begin{itemize}
+        \item \textbf{OSD} descreve os estados de um objeto.
+        \item \textbf{COSD} reúne os OSDs dos objetos que interagem.
+      \end{itemize}
+      \begin{tbox}{Exemplo de defeito}
+        O cliente exibe o resultado anterior antes do retorno de \texttt{BuscaBib}.
+      \end{tbox}
+    \end{column}
+  \end{columns}
+  \src{Liu et al. em Emer et al., Fig. 8.5}
+  \note{\textbf{1:15} \enspace Cada faixa tracejada separa o OSD de um
+    objeto, seja uma página ou um componente. O OSD pode vir dos requisitos
+    ou da implementação. Siga a submissão no cliente, a requisição no
+    servidor e o processamento no componente BuscaBib. Com o cliente e
+    o servidor aguardando, apresente o defeito hipotético. A página exibe
+    resultados de uma busca antiga antes de receber os resultados da nova.
+    A verificação é se os resultados apresentados correspondem ao termo
+    recém-enviado.}
 \end{frame}
 
 % 14
-\begin{frame}{Máquinas de estados menores simplificam o modelo}
-  \begin{block}{Níveis do modelo}
-    Aplicação $\rightarrow$ serviços do usuário $\rightarrow$ operações de reserva.
-  \end{block}
-  \begin{itemize}
-    \item Uma página física pode oferecer várias ações lógicas.
-    \item Cada transição pode especificar entradas e restrições.
-  \end{itemize}
-  \note{\textbf{1:45} \enspace Na abordagem de Andrews et al., agrupe
-    por função e identifique páginas web lógicas. Uma mesma página
-    pode criar, atualizar ou consultar uma reserva. Modele as ações
-    nos agrupamentos e componha suas máquinas na máquina da aplicação.
-    Dê como exemplo o identificador obrigatório do livro. Modelos
-    menores facilitam a geração de sequências, mas construí-los
-    manualmente ainda demanda esforço.}
+\begin{frame}{Cada caminho a partir da raiz dá um caso de teste}
+  \begin{tbox}{Como ler a árvore}
+    \begin{itemize}
+      \item PND e COSD dão origem a árvores de teste.
+      \item Nós são estados. Ramos são transições.
+      \item O percurso pode terminar em qualquer nó, inclusive num nó intermediário.
+    \end{itemize}
+  \end{tbox}
+  \src{Liu et al. em Emer et al., seção 8.3}
+  \note{\textbf{0:30} \enspace Parta do estado inicial, que aparece na
+    raiz. Leia as ações ao longo das setas e confira o estado alcançado
+    após cada passo. Um teste também pode parar antes de percorrer a
+    árvore até uma folha.}
+\end{frame}
+
+\begin{frame}{A árvore do PND revela desvios de navegação}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.52\textwidth}
+      \centering
+      \includegraphics[width=\linewidth,height=6.15cm,keepaspectratio]{imagens-cap08/figura-8.06.jpg}
+    \end{column}
+    \begin{column}{.45\textwidth}
+      \begin{tbox}{Dois caminhos até D}
+        \texttt{var=b}\quad A $\to$ B $\to$ D\par
+        \texttt{var=c}\quad A $\to$ C $\to$ D
+      \end{tbox}
+      \medskip
+      \textbf{O que o teste revela}\par
+      Abrir C com \texttt{var=b} revela um destino errado já na primeira
+      ligação. O teste também verifica se o passo seguinte chega a D.
+    \end{column}
+  \end{columns}
+  \src{Liu et al. em Emer et al., Fig. 8.6}
+  \note{\textbf{0:45} \enspace Percorra A, B e D com var=b. Depois,
+    repita de A com var=c, passando por C. A página D aparece duas vezes
+    porque cada nó registra um percurso diferente até ela. Se var=b
+    abrir C, o primeiro teste já falha. Confira o destino intermediário
+    e o destino da ligação seguinte.}
+\end{frame}
+
+\begin{frame}{A árvore do COSD revela interações fora do estado esperado}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.49\textwidth}
+      \centering
+      \includegraphics[width=\linewidth,height=6.15cm,keepaspectratio]{imagens-cap08/figura-8.07.jpg}
+    \end{column}
+    \begin{column}{.48\textwidth}
+      \begin{tbox}{Submeter em dois estados}
+        \small
+        \textbf{Cliente ocioso}\enspace O servidor fica ocioso.\par\smallskip
+        \textbf{Após digitar}\enspace O servidor recebe a requisição.
+      \end{tbox}
+      \medskip
+      \textbf{O que o teste revela}\par
+      Uma requisição disparada pelo cliente ocioso revela uma interação
+      que o modelo só prevê após a entrada de dados.
+    \end{column}
+  \end{columns}
+  \src{Liu et al. em Emer et al., Fig. 8.7}
+  \note{\textbf{0:55} \enspace Leia C, S e B como cliente, servidor e
+    BuscaBib. Em C1:S1:B1, submeter volta ao mesmo estado composto.
+    Pressionar uma tecla leva a C2:S1:B1. Submeter a partir daí envia
+    uma requisição e leva a C3:S2:B1, com o cliente aguardando e o
+    servidor recuperando os dados. Compare os efeitos da mesma ação
+    nos dois estados. Uma requisição no primeiro caminho é um defeito
+    de interação, mesmo com a tela aparentemente correta.}
 \end{frame}
 
 % 15
-\begin{frame}{Cada transição de teste tem um resultado esperado}
-  \begin{tabular}{@{}p{.24\linewidth}p{.22\linewidth}p{.43\linewidth}@{}}
-    \toprule
-    \textbf{Pré-condição} & \textbf{Ação} & \textbf{Resultado esperado}\\
-    \midrule
-    Livro disponível & Solicitar reserva & Confirmação e registro consultável.\\
-    Livro indisponível & Solicitar reserva & Aviso e nenhum novo registro.\\
-    \bottomrule
-  \end{tabular}
-  \note{\textbf{2:00} \enspace Separe a escolha da sequência de transições
-    da escolha dos dados reais do teste. Nos dois casos, use uma conta
-    autenticada e um identificador conhecido. O oráculo é a referência
-    usada para julgar o resultado. Aqui, combina a mensagem na interface
-    com o estado da reserva na consulta. Explicite que cobrir estados
-    não equivale a cobrir todas as transições, especialmente as de rejeição.}
+\begin{frame}{Um estado pode representar uma MEF inteira}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.31\textwidth}
+      \centering
+      \textbf{Aplicação}\par\smallskip
+      \begin{minipage}[c][3.65cm][c]{\linewidth}
+        \centering
+        \includegraphics[width=\linewidth,height=3.65cm,keepaspectratio]{imagens-cap08/figura-8.08.jpg}
+      \end{minipage}\par\smallskip
+      \small Abra o estado \texttt{SU}.
+    \end{column}
+    \begin{column}{.32\textwidth}
+      \centering
+      \textbf{Serviços do usuário}\par\smallskip
+      \begin{minipage}[c][3.65cm][c]{\linewidth}
+        \centering
+        \includegraphics[width=\linewidth,height=3.65cm,keepaspectratio]{imagens-cap08/figura-8.09.jpg}
+      \end{minipage}\par\smallskip
+      \small Abra o estado \texttt{R}.
+    \end{column}
+    \begin{column}{.29\textwidth}
+      \centering
+      \textbf{Reserva}\par\smallskip
+      \begin{minipage}[c][3.65cm][c]{\linewidth}
+        \centering
+        \includegraphics[width=\linewidth,height=3.65cm,keepaspectratio]{imagens-cap08/figura-8.10.jpg}
+      \end{minipage}\par\smallskip
+      \small \texttt{SN} insere reserva.
+    \end{column}
+  \end{columns}
+  \medskip
+  {\centering\footnotesize
+    \textbf{1} Agrupar\quad
+    \textbf{2} Definir PWLs\quad
+    \textbf{3} Modelar agrupamentos\quad
+    \textbf{4} Montar MEF geral\par}
+  \src{Andrews et al. em Emer et al., Figs. 8.8 a 8.10}
+  \note{\textbf{1:25} \enspace Um agrupamento reúne páginas e módulos
+    que implementam uma função. No alto nível, login leva aos serviços
+    do usuário ou do funcionário. Abra SU, depois R, até chegar às
+    operações do formulário. A ordem da leitura vai do alto ao baixo
+    nível. Para construir, primeiro divida por função e identifique as
+    páginas web lógicas. Depois, modele os agrupamentos em MEFs menores
+    e agregue-as de baixo para cima até chegar à MEF da aplicação.}
 \end{frame}
 
 % 16
+\begin{frame}{Um formulário pode ter várias páginas web lógicas}
+  \begin{center}
+    \begin{tikzpicture}
+      \node[caixa,fill=black,text=white] (formulario) at (0,0)
+        {Formulário de reserva};
+      \node[caixa,text width=4.75cm,minimum height=1.25cm] (consulta) at (-3.2,-2)
+        {\textbf{Recuperar reserva}\\[2pt]\small Usuário e PIN};
+      \node[caixa,text width=4.75cm,minimum height=1.25cm] (insercao) at (3.2,-2)
+        {\textbf{Inserir reserva}\\[2pt]\small Usuário, livro e data};
+      \draw[fluxo] (formulario.south west) --
+        node[rotulo,above left]{Botão Recuperar} (consulta.north);
+      \draw[fluxo] (formulario.south east) --
+        node[rotulo,above right]{Botão Inserir} (insercao.north);
+    \end{tikzpicture}
+  \end{center}
+  \begin{itemize}
+    \item \textbf{Restrição} Preencher campos obrigatórios antes de enviar.
+    \item \textbf{Uso contínuo} Levar os dados às transições que ainda os usam.
+  \end{itemize}
+  \src{Elaboração a partir das Tabelas 8.2 a 8.4 do capítulo}
+  \note{\textbf{1:00} \enspace Uma PWL é caracterizada pelo conjunto de
+    entradas do formulário que dispara uma ação. Dê o exemplo de inserir
+    reserva. Usuário, número do livro e data são obrigatórios e vêm antes
+    do botão. Anote essas condições nas transições. Ao agregar MEFs,
+    indique quais dados precisam seguir adiante. Nome de usuário e PIN
+    são exemplos de uso contínuo da Tabela 8.4. Uma entrada simples só
+    precisa ser usada na transição atual.}
+\end{frame}
+
+% 17
+\begin{frame}{Um teste percorre as duas entradas para o acervo}
+  \begin{center}
+    \begin{tikzpicture}[node distance=8mm]
+      \node[caixa,text width=1.7cm] (menu) {\texttt{SS1}\\\small Menu};
+      \node[caixa,text width=1.7cm,right=of menu] (primeira)
+        {\texttt{IA}\\\small Acervo};
+      \node[caixa,text width=1.7cm,right=of primeira] (botoes)
+        {\texttt{SS2}\\\small Botões};
+      \node[caixa,text width=1.7cm,right=of botoes] (segunda)
+        {\texttt{IA}\\\small Acervo};
+      \node[caixa,text width=1.7cm,right=of segunda] (fim)
+        {\texttt{SS2}\\\small Botões};
+      \draw[fluxo] (menu) -- node[rotulo,above]{\texttt{f}} (primeira);
+      \draw[fluxo] (primeira) -- node[rotulo,above]{\texttt{h}} (botoes);
+      \draw[fluxo] (botoes) -- node[rotulo,above]{\texttt{i}} (segunda);
+      \draw[fluxo] (segunda) -- node[rotulo,above]{\texttt{h}} (fim);
+    \end{tikzpicture}
+  \end{center}
+  \begin{itemize}
+    \item Escolher o percurso pelo critério de cobertura.
+    \item Selecionar valores que satisfaçam as restrições.
+  \end{itemize}
+  \begin{tbox}{O que o teste verifica}
+    As duas entradas abrem o acervo. Ao sair, os botões voltam a aparecer.
+  \end{tbox}
+  \src{Elaboração a partir da Fig. 8.9 e da Tabela 8.4 do capítulo}
+  \note{\textbf{1:10} \enspace Exercite f pelo menu e i pelos botões.
+    A cada saída do acervo, h deve levar a SS2. Compare estados esperados
+    e observados ao longo do teste. Separe o percurso dos valores
+    concretos, como as credenciais de uma conta de teste. O testador
+    escolhe critérios como todos os nós ou todos os ramos com base no
+    custo e no conhecimento da aplicação. Também pode testar se a
+    aplicação rejeita uma transição inválida. A geração de sequências
+    e a obtenção das PWLs podem ser automáticas. A construção do modelo
+    ainda é manual.}
+\end{frame}
+
+% 18
 \transicao{Teste Baseado em Defeitos}{Passe aos casos projetados para revelar
 falhas específicas e vulnerabilidades de segurança.}
 
@@ -577,11 +781,11 @@ falhas específicas e vulnerabilidades de segurança.}
     persistência.}
 \end{frame}
 
-% 20
+% 22
 \transicao{Teste Baseado em Sessões do Usuário}{Passe dos cenários concebidos
 pelo testador para sequências inspiradas no uso observado.}
 
-% 21
+% 23
 \begin{frame}{Sessões registradas fornecem casos de teste}
   \begin{block}{Sessão de exemplo}
     Buscar $\rightarrow$ abrir detalhes $\rightarrow$ reservar.
@@ -598,7 +802,7 @@ pelo testador para sequências inspiradas no uso observado.}
     relevantes, como a identidade de teste e a disponibilidade do livro.}
 \end{frame}
 
-% 22
+% 24
 \begin{frame}{Sessões frequentes podem deixar casos raros em aberto}
   \begin{block}{Cenário raro}
     O livro aparece na busca e fica indisponível antes da reserva.
@@ -615,11 +819,11 @@ pelo testador para sequências inspiradas no uso observado.}
     cenário raro que precisa de um caso elaborado de propósito.}
 \end{frame}
 
-% 23
+% 25
 \transicao{Considerações Finais}{Retome a reserva confirmada na tela e ausente
 da consulta posterior.}
 
-% 24
+% 26
 \begin{frame}{A falha de reserva pede verificações complementares}
   \begin{tabular}{@{}p{.26\linewidth}p{.65\linewidth}@{}}
     \toprule
@@ -640,7 +844,7 @@ da consulta posterior.}
     visível. Relacione cada evidência a uma hipótese sobre a falha.}
 \end{frame}
 
-% 25
+% 27
 \begin{frame}{Cada técnica verifica um aspecto da jornada}
   \begin{itemize}
     \item \textbf{Estrutural} — caminhos e fluxo de dados.
@@ -658,7 +862,7 @@ da consulta posterior.}
     consegue consultar.}
 \end{frame}
 
-% 26
+% 28
 \begin{frame}{Referências}
   \small
   \textbf{Emer, M. C. F. P. \enspace Vergilio, S. R. \enspace Jino, M.}\\
@@ -674,7 +878,7 @@ da consulta posterior.}
   \end{itemize}
   \note{\textbf{0:30} \enspace Credite o capítulo a Emer, Vergilio e Jino
     e indique que os quatro trabalhos destacados estão na bibliografia.
-    Os diagramas são adaptações didáticas ou exemplos próprios.}
+    As figuras reproduzidas do capítulo estão creditadas nos slides.}
 \end{frame}
 
 \end{document}
