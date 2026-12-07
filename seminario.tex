@@ -1,44 +1,38 @@
+% !TeX program = xelatex
 \documentclass[aspectratio=169,12pt]{beamer}
 
-\usepackage{iftex}
-\ifPDFTeX
-  \usepackage[T1]{fontenc}
-  \usepackage[utf8]{inputenc}
-\fi
 \usepackage[brazil]{babel}
 \usepackage{booktabs}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning}
 
-\IfFileExists{beamerthememetropolis.sty}
-  {\usetheme[sectionpage=none,progressbar=none]{metropolis}}
-  {\usetheme{default}}
-
-\definecolor{azulweb}{HTML}{145A7A}
-\setbeamercolor{structure}{fg=azulweb}
-\setbeamercolor{palette primary}{fg=white,bg=azulweb}
-\setbeamercolor{frametitle}{fg=white,bg=azulweb}
-\setbeamertemplate{navigation symbols}{}
-\setbeamertemplate{footline}{}
+\makeatletter
+\providecommand*{\input@path}{}
+\edef\input@path{{terminal-theme/}\input@path}
+\makeatother
+\usetheme[nosectionpages]{terminal}
+\setbeamerfont{frametitle}{size=\normalsize}
+\terminalwindow{seminario.tex}
 
 % Descomente para gerar a versão com notas de apresentação.
 % \setbeameroption{show notes}
 
 \tikzset{
-  caixa/.style={draw=azulweb,fill=azulweb!7,rounded corners,
+  caixa/.style={draw=black,fill=black!7,
                 inner sep=6pt,minimum height=8mm,align=center},
-  fluxo/.style={-{Latex[length=2mm]},thick,draw=azulweb},
+  fluxo/.style={-{Latex[length=2mm]},thick,draw=black},
   rotulo/.style={font=\footnotesize,align=center}
 }
 
 \newcommand{\transicao}[2]{%
   \section{#1}%
+  {\setbeamercolor{background canvas}{bg=black}%
   \frame[plain,noframenumbering]{%
     \vfill
-    {\centering\color{azulweb}\LARGE\bfseries #1\par}%
+    {\centering\color{white}\LARGE\bfseries #1\par}%
     \vfill
     \note{\textbf{0:15} \enspace #2}%
-  }%
+  }}%
 }
 
 % Preencha os campos da capa.
