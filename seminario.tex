@@ -854,37 +854,37 @@ entrada para prever o próximo passo.}
 \end{frame}
 
 % 16
-\begin{frame}{Um formulário pode ter várias páginas web lógicas}
-  \begin{center}
-    \begin{tikzpicture}
-      \node[caixa,fill=black,text=white] (formulario) at (0,0)
-        {Formulário de reserva};
-      \node[caixa,text width=4.75cm,minimum height=1.25cm] (consulta) at (-3.2,-2)
-        {\textbf{Recuperar reserva}\\[2pt]\small Usuário e PIN};
-      \node[caixa,text width=4.75cm,minimum height=1.25cm] (insercao) at (3.2,-2)
-        {\textbf{Inserir reserva}\\[2pt]\small Usuário, livro e data};
-      \draw[fluxo] (formulario.south west) --
-        node[rotulo,above left]{Botão Recuperar} (consulta.north);
-      \draw[fluxo] (formulario.south east) --
-        node[rotulo,above right]{Botão Inserir} (insercao.north);
-    \end{tikzpicture}
-  \end{center}
-  \begin{itemize}
-    \item \textbf{Restrição} Preencher campos obrigatórios antes de enviar.
-    \item \textbf{Uso contínuo} Levar os dados às transições que ainda os usam.
-  \end{itemize}
-  \src{Elaboração a partir das Tabelas 8.2 a 8.4 do capítulo}
-  \note{\textbf{1:00} \enspace Uma PWL é caracterizada pelo conjunto de
-    entradas do formulário que dispara uma ação. Dê o exemplo de inserir
-    reserva. Usuário, número do livro e data são obrigatórios e vêm antes
-    do botão. Anote essas condições nas transições. Ao agregar MEFs,
-    indique quais dados precisam seguir adiante. Nome de usuário e PIN
-    são exemplos de uso contínuo da Tabela 8.4. Uma entrada simples só
-    precisa ser usada na transição atual.}
+\begin{frame}{A tabela identifica os nós do formulário de reserva}
+  \includegraphics[width=\linewidth]{imagens-cap08/tabela-8.02.pdf}
+  \medskip
+  \begin{tbox}{Como ler uma linha}
+    O nó \texttt{SN} na Figura 8.10 representa a página Web lógica
+    \textbf{Inserir Reserva}.
+  \end{tbox}
+  \src{Emer et al., Tabela 8.2}
+  \note{\textbf{0:20} \enspace Localize SN no diagrama anterior e
+    leia a mesma linha na tabela. SN representa Inserir Reserva. A
+    página Web lógica reúne as entradas que disparam essa ação dentro
+    do formulário.}
 \end{frame}
 
 % 17
-\begin{frame}{Um teste percorre as duas entradas para o acervo}
+\begin{frame}[t]{As anotações registram o que cada transição exige}
+  \includegraphics[width=\linewidth]{imagens-cap08/tabela-8.05.pdf}\par
+  \begin{tbox}[before skip=7pt,after skip=5pt]{Como montar a tabela}
+    \small
+    \textbf{1} Na MEF detalhada, registre a origem e o destino de cada seta.\par
+    \textbf{2} Anote entradas e restrições. Dê uma referência à anotação.\par
+    \textbf{3} Agregue as MEFs. Propague as regras e os dados de \texttt{continue-uso}.
+  \end{tbox}
+  \src{Emer et al., Tabelas 8.3 a 8.5}
+  \note{\textbf{0:20} \enspace Comece pelas setas da MEF detalhada.
+    Registre a origem, o destino, as entradas e as restrições. Use a
+    referência para ler a anotação no percurso. Na linha k, senha vem
+    antes do envio. Ao agregar as MEFs, indique quais dados seguem.}
+\end{frame}
+
+\begin{frame}{O teste detecta desvios no caminho do acervo}
   \begin{center}
     \begin{tikzpicture}[node distance=8mm]
       \node[caixa,text width=1.7cm] (menu) {\texttt{SS1}\\\small Menu};
@@ -902,23 +902,32 @@ entrada para prever o próximo passo.}
       \draw[fluxo] (segunda) -- node[rotulo,above]{\texttt{h}} (fim);
     \end{tikzpicture}
   \end{center}
-  \begin{itemize}
-    \item Escolher o percurso pelo critério de cobertura.
-    \item Selecionar valores que satisfaçam as restrições.
-  \end{itemize}
-  \begin{tbox}{O que o teste verifica}
-    As duas entradas abrem o acervo. Ao sair, os botões voltam a aparecer.
-  \end{tbox}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.52\textwidth}
+      \begin{tbox}{Falhas que o teste pode revelar}
+        \small
+        \begin{itemize}
+          \item \textbf{Acesso (\texttt{f} e \texttt{i})} Uma entrada leva à tela errada ou deixa o usuário na origem.
+          \item \textbf{Saída (\texttt{h})} A aplicação volta ao menu \texttt{SS1}. O destino esperado é \texttt{SS2} nas duas saídas.
+        \end{itemize}
+      \end{tbox}
+    \end{column}
+    \begin{column}{.45\textwidth}
+      \begin{tbox}{Critérios baseados em grafos}
+        \small
+        \begin{itemize}
+          \item \textbf{Todos os nós} Visitar cada estado ao menos uma vez.
+          \item \textbf{Todos os ramos} Exercitar cada transição ao menos uma vez.
+        \end{itemize}
+      \end{tbox}
+    \end{column}
+  \end{columns}
   \src{Elaboração a partir da Fig. 8.9 e da Tabela 8.4 do capítulo}
-  \note{\textbf{1:10} \enspace Exercite f pelo menu e i pelos botões.
-    A cada saída do acervo, h deve levar a SS2. Compare estados esperados
-    e observados ao longo do teste. Separe o percurso dos valores
-    concretos, como as credenciais de uma conta de teste. O testador
-    escolhe critérios como todos os nós ou todos os ramos com base no
-    custo e no conhecimento da aplicação. Também pode testar se a
-    aplicação rejeita uma transição inválida. A geração de sequências
-    e a obtenção das PWLs podem ser automáticas. A construção do modelo
-    ainda é manual.}
+  \note{\textbf{0:30} \enspace Mostre a falha no primeiro ponto em que
+    o destino diverge. Se h levar ao menu, o teste falha ali. Para a
+    cobertura, conte estados em todos os nós e setas em todos os ramos.
+    Este caminho visita SS1, IA e SS2 e exercita f, h e i. Para cobrir
+    a MEF dos serviços do usuário, inclua caminhos por Busca e Reserva.}
 \end{frame}
 
 % 18
