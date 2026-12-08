@@ -52,65 +52,164 @@
 \end{frame}
 
 % 02
-\transicao{Introdução}{Comece com uma operação que atravessa vários componentes.}
+\transicao{Introdução}{Situe a definição, a evolução, os desafios e as abordagens de teste de aplicações Web.}
 
-% 03
-\begin{frame}{A página pode abrir e a operação falhar}
-  \begin{block}{Na tela}
-    Reserva confirmada.
-  \end{block}
-  \begin{block}{Na consulta posterior}
-    A reserva não aparece.
-  \end{block}
-  \note{\textbf{1:15} \enspace Narre a falha fictícia. Uma pessoa
-    solicita a reserva de um livro, recebe a confirmação e abre sua
-    lista de reservas. O livro não consta na lista. A confirmação
-    precisa corresponder a uma alteração persistida e consultável.
-    Uma verificação que terminasse na tela de sucesso perderia a divergência.}
-\end{frame}
-
-% 04
-\begin{frame}{Uma ação atravessa várias camadas}
+% 8.1 - Definição, evolução e importância
+\begin{frame}{8.1 Definição, evolução e importância}
   \centering
-  \begin{tikzpicture}[node distance=1.15cm]
-    \node[caixa] (n) {Navegador};
-    \node[caixa,right=of n] (s) {Servidor};
-    \node[caixa,right=of s] (b) {Banco de dados};
-    \draw[fluxo,<->] (n) -- node[rotulo,above]{HTTP} (s);
-    \draw[fluxo,<->] (s) -- (b);
-  \end{tikzpicture}
-  \begin{itemize}
-    \item Conteúdo dinâmico e tecnologias heterogêneas
-    \item Usuários concorrentes e ambiente aberto
-  \end{itemize}
-  \note{\textbf{1:30} \enspace Explique como as respostas passaram de
-    páginas estáticas para conteúdo que depende da entrada e do estado.
-    Na biblioteca, o navegador envia a ação, o servidor processa e o
-    banco mantém o estado. A integração entre tecnologias e o acesso
-    de várias pessoas acrescentam preocupações com compatibilidade,
-    escalabilidade, segurança e usabilidade.}
-\end{frame}
-
-% 05
-\begin{frame}{A jornada da biblioteca}
-  \centering
-  \begin{tikzpicture}[node distance=.45cm]
-    \node[caixa] (b) {Buscar};
-    \node[caixa,right=of b] (d) {Ver detalhes};
-    \node[caixa,right=of d] (r) {Reservar};
-    \node[caixa,right=of r] (c) {Consultar reserva};
-    \draw[fluxo] (b) -- (d);
-    \draw[fluxo] (d) -- (r);
-    \draw[fluxo] (r) -- (c);
+  \begin{tikzpicture}[node distance=1.0cm]
+    \node[caixa,font=\footnotesize] (n) {Navegador};
+    \node[caixa,font=\footnotesize,right=of n] (f) {Páginas Web (\emph{front-end})};
+    \node[caixa,font=\footnotesize,right=of f] (b) {Base de dados (\emph{back-end})};
+    \draw[fluxo,<->] (n) -- node[rotulo,above=1pt]{Rede} (f);
+    \draw[fluxo,<->] (f) -- (b);
   \end{tikzpicture}
 
-  \medskip
-  A reserva deve aparecer na consulta posterior.
-  \note{\textbf{1:30} \enspace Fixe a pré-condição: um usuário de teste
-    autenticado e um livro disponível no acervo. Passe pela busca,
-    pelos detalhes, pelo pedido e pela consulta final. A reserva altera
-    o estado que a pessoa deverá ver na consulta. A disponibilidade
-    pode mudar durante a jornada, mesmo quando a busca exibiu o livro.}
+  \smallskip
+  \raggedright
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.51\textwidth}
+      \begin{tbox}{Definição e evolução}
+        \scriptsize\setlength{\itemsep}{2pt}
+        \begin{itemize}
+          \item Sistema composto por base de dados (\emph{back-end}) e páginas
+                Web (\emph{front-end}) acessadas via navegador [16].
+          \item \textbf{Anos 1990:} páginas estáticas, arquitetura
+                cliente-servidor em duas camadas e documentos textuais.
+          \item \textbf{Hoje:} aplicações dinâmicas em setores críticos
+                (negócios, comércio, governo, saúde, indústria, entretenimento e
+                trabalho cooperativo).
+        \end{itemize}
+      \end{tbox}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \begin{tbox}{Importância do teste}
+        \scriptsize\setlength{\itemsep}{2pt}
+        Falhas em aplicações Web podem causar:
+        \begin{itemize}
+          \item \textbf{prejuízos financeiros} expressivos;
+          \item \textbf{perda de credibilidade};
+          \item \textbf{vazamento} de informações sigilosas.
+        \end{itemize}
+        \smallskip
+        O teste é essencial para assegurar \textbf{qualidade} e
+        \textbf{confiabilidade}.
+      \end{tbox}
+    \end{column}
+  \end{columns}
+  \src{Emer et al., seção 8.1; [16]}
+  \note{\textbf{1:00} \enspace Apresente o conceito geral de aplicação Web:
+    base de dados (back-end) e páginas Web (front-end) acessadas em rede por um
+    navegador. Retome a evolução desde a década de 1990 — quando predominavam
+    páginas estáticas em duas camadas para exibir texto — até os sistemas atuais
+    em setores críticos como comércio, governo, saúde e indústria. Enfatize que
+    falhas causam prejuízos financeiros, perda de credibilidade e vazamento de
+    dados, tornando o teste indispensável para qualidade e confiabilidade.}
+\end{frame}
+
+% 8.1 - Dificuldades específicas do teste Web
+\begin{frame}{8.1 Dificuldades específicas do teste Web}
+  \footnotesize
+  Compartilha fundamentos com o teste \emph{desktop} e cliente-servidor
+  tradicional, mas impõe desafios extras pela natureza dinâmica e heterogênea
+  [16, 19, 36]:
+
+  \smallskip
+  \scriptsize
+  \begin{tabular}{@{}p{.23\linewidth}p{.73\linewidth}@{}}
+    \toprule
+    \textbf{Característica} & \textbf{Impacto na atividade de teste}\tabularnewline
+    \midrule
+    \raggedright\textbf{Heterogeneidade} &
+    \raggedright Integração de múltiplas tecnologias (HTML, CSS,
+    JavaScript) amplia complexidade e torna críticos \textbf{compatibilidade} e
+    \textbf{interoperabilidade}.\tabularnewline
+    \addlinespace[3pt]
+    \raggedright\textbf{Dinamicidade} &
+    \raggedright O usuário altera fluxo e contexto ao interagir
+    (ex.:\ clicar em um botão); código e dados no cliente são gerados e
+    modificados dinamicamente.\tabularnewline
+    \addlinespace[3pt]
+    \raggedright\textbf{Ambiente aberto} &
+    \raggedright Exposição na rede eleva vulnerabilidades e
+    dificulta simular usuários simultâneos; exige \textbf{segurança},
+    \textbf{escalabilidade} e \textbf{usabilidade}.\tabularnewline
+    \addlinespace[3pt]
+    \raggedright\textbf{Mudança rápida de requisitos} &
+    \raggedright Ciclos curtos de desenvolvimento e manutenção
+    exigem equipes multidisciplinares com habilidades diversas.\tabularnewline
+    \addlinespace[3pt]
+    \raggedright\textbf{Evolução tecnológica constante} &
+    \raggedright Troca frequente de \emph{frameworks} exige
+    atualização contínua de métodos e ferramentas, mantendo a área como campo
+    ativo de pesquisa [10].\tabularnewline
+    \bottomrule
+  \end{tabular}
+  \src{Emer et al., seção 8.1; [10, 16, 19, 36]}
+  \note{\textbf{1:30} \enspace Detalhe os cinco fatores que diferenciam o teste
+    Web do teste tradicional. Heterogeneidade envolve integrar HTML, CSS e
+    JavaScript, destacando compatibilidade e interoperabilidade. Dinamicidade
+    reflete fluxos e conteúdos que mudam conforme a interação do usuário. O
+    ambiente aberto traz exposição a ataques e múltiplos usuários simultâneos,
+    exigindo segurança, escalabilidade e usabilidade além dos testes funcionais.
+    Mudanças rápidas de requisitos pedem equipes multidisciplinares, e a
+    evolução constante de frameworks mantém métodos e ferramentas em contínua
+    pesquisa.}
+\end{frame}
+
+% 8.1 - Organização das abordagens no capítulo
+\begin{frame}{8.1 Organização das abordagens do capítulo}
+  \footnotesize
+  Diante da variedade de propostas na literatura [6, 16], o capítulo agrupa as
+  abordagens de teste Web segundo seus princípios e critérios fundamentais:
+
+  \smallskip
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.485\textwidth}
+      \begin{tbox}{8.2 Teste estrutural}
+        \scriptsize
+        Utiliza \textbf{grafos e modelos} que abstraem os fluxos de controle e
+        de dados entre páginas e componentes da aplicação.
+      \end{tbox}
+    \end{column}
+    \begin{column}{0.485\textwidth}
+      \begin{tbox}{8.3 Modelos de comportamento}
+        \scriptsize
+        Emprega \textbf{máquinas de estados finitos} e diagramas de transição
+        para derivar sequências de navegação e estados de interação.
+      \end{tbox}
+    \end{column}
+  \end{columns}
+
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.485\textwidth}
+      \begin{tbox}{8.4 Teste baseado em defeitos}
+        \scriptsize
+        Concentra-se na detecção de falhas específicas e vulnerabilidades por
+        meio de \textbf{teste de mutação} e \textbf{injeção de erros}.
+      \end{tbox}
+    \end{column}
+    \begin{column}{0.485\textwidth}
+      \begin{tbox}{8.5 Sessões do usuário}
+        \scriptsize
+        Seleciona casos de teste a partir de \textbf{registros reais} de
+        interações, requisições e parâmetros submetidos pelos usuários.
+      \end{tbox}
+    \end{column}
+  \end{columns}
+
+  \vspace{2pt}
+  \begin{ibox}[top=2pt,bottom=2pt]
+    \scriptsize \textbf{Exemplo condutor:} busca e reserva de livros em uma aplicação Web de biblioteca
+  \end{ibox}
+  \src{Emer et al., seção 8.1; [6, 16]}
+  \note{\textbf{1:00} \enspace Apresente o mapa do seminário conforme a
+    organização do capítulo: teste estrutural (8.2) com grafos de controle e
+    dados; modelos de comportamento (8.3) com máquinas de estados finitos e
+    diagramas de transição; teste baseado em defeitos (8.4) com mutação e
+    injeção de erros; e teste baseado em sessões do usuário (8.5) a partir de
+    registros reais de uso. Ao longo das seções, a aplicação de biblioteca serve
+    como fio condutor.}
 \end{frame}
 
 % 06
@@ -973,49 +1072,44 @@ falhas específicas e vulnerabilidades de segurança.}
 
 % 8.4.1 - Tópico 1: Componentes Web com XML
 \begin{frame}{8.4.1 Mutação (1/4): Componentes Web com XML}
-  \footnotesize
+  \small
   \textbf{Componente Web:} qualquer processo ou combinação executada na Web
   (JSP, Servlets, JavaScript, ASP, bancos de dados). Constrói-se um
   \textbf{Modelo de Interação (MI)} com a \textbf{DTD} das mensagens XML
   (requisição/resposta) e restrições XML.
 
-  \smallskip
-  \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.51\textwidth}
-      \begin{tbox}{Classes de operadores (MI)}
-        \footnotesize\setlength{\itemsep}{1pt}
-        \begin{itemize}
-          \item \texttt{NOT memberOf}: atua sobre elementos filhos da mensagem
-                XML (altera valor associado).
-          \item \texttt{NOT lenOf}: viola o tamanho (n\textsuperscript{o} de
-                caracteres) do conteúdo do elemento.
-          \item Cada \textbf{mensagem mutante} atua como caso de teste.
-        \end{itemize}
-      \end{tbox}
-    \end{column}
-    \begin{column}{0.46\textwidth}
-      \begin{tbox}{Exemplo (validação, lenOf=6)}
-        \scriptsize
-        \textbf{Original:} \texttt{usuario=Pedro}, \texttt{senha=Rs12aM}
-        $\rightarrow$ aceita.
-        \medskip
-
-        \textbf{\texttt{NOT memberOf}:} \texttt{usuario=Paulo},
-        \texttt{senha=Rs12aM} $\rightarrow$ negada.
-        \medskip
-
-        \textbf{\texttt{NOT lenOf}:} \texttt{usuario=Pedro},
-        \texttt{senha=Rs12} $\rightarrow$ negada.
-      \end{tbox}
-    \end{column}
-  \end{columns}
+  \medskip
+  \begin{tbox}{Classes de operadores (MI)}
+    \small\setlength{\itemsep}{2pt}
+    \begin{itemize}
+      \item \texttt{NOT memberOf}: atua sobre elementos filhos da mensagem
+            XML (altera valor associado).
+      \item \texttt{NOT lenOf}: viola o tamanho (n\textsuperscript{o} de
+            caracteres) do conteúdo do elemento.
+      \item Cada \textbf{mensagem mutante} atua como caso de teste.
+    \end{itemize}
+  \end{tbox}
   \src{Lee e Offutt em Emer et al., seção 8.4.1}
-  \note{\textbf{1:00} \enspace Lee e Offutt definem componente Web de forma
+  \note{\textbf{0:40} \enspace Lee e Offutt definem componente Web de forma
     ampla (JSP, Servlets, JS, ASP, bancos de dados) e modelam as interações em
     um Modelo de Interação composto pela Document Type Definition (DTD) e por
     restrições XML. A partir do MI, instanciam-se operadores das classes
     NOT memberOf e NOT lenOf para gerar mensagens mutantes que funcionam como
-    casos de teste, como na validação de usuário e senha da Figura 8.11.}
+    casos de teste, como ilustrado a seguir na Figura 8.11.}
+\end{frame}
+
+% 8.4.1 - Figura 8.11: Exemplo de mutação em XML
+\begin{frame}{8.4.1 Mutação (1/4): Exemplo em XML}
+  \vspace{-4pt}
+  {\centering
+    \includegraphics[trim=34bp 34bp 34bp 34bp,clip,width=\linewidth,height=6.8cm,keepaspectratio]{imagens-cap08/8_11.jpeg}\par}
+  \src{Lee e Offutt em Emer et al., Fig. 8.11}
+  \note{\textbf{0:35} \enspace A Figura 8.11 concretiza o exemplo de validação
+    com mensagens XML. No topo, a requisição original com usuário Pedro e senha
+    Rs12aM recebe resposta aceita. No meio, o operador NOT memberOf substitui
+    Pedro por Paulo, levando à validação negada. Embaixo, o operador NOT lenOf
+    reduz a senha para quatro caracteres (Rs12), também resultando em validação
+    negada.}
 \end{frame}
 
 % 8.4.1 - Tópico 2: Serviços Web com SOAP
@@ -1057,13 +1151,28 @@ falhas específicas e vulnerabilidades de segurança.}
     \footnotesize \textbf{Ferramentas:} SMAT-WS \enspace|\enspace WSeTT (\emph{Web Service Testing Tool})
   \end{ibox}
   \src{Offutt e Xu em Emer et al., seção 8.4.1}
-  \note{\textbf{1:00} \enspace Offutt e Xu testam serviços SOAP por duas vias.
+  \note{\textbf{0:45} \enspace Offutt e Xu testam serviços SOAP por duas vias.
     A Perturbação de Valor de Dados (DVP) altera valores de tipos primitivos
     segundo o esquema XML. A Perturbação de Interação divide-se em Comunicação
     RPC — destacando Unauthorized(str), que transforma a cláusula WHERE em uma
-    condição sempre verdadeira — e Comunicação de Dados (DCP), que deriva
-    documentos XML a partir de uma Regular Tree Grammar (RTG). As ferramentas
-    SMAT-WS e WSeTT apoiam essa abordagem.}
+    condição sempre verdadeira, como veremos na Figura 8.12 — e Comunicação de
+    Dados (DCP), que deriva documentos XML a partir de uma Regular Tree Grammar
+    (RTG). As ferramentas SMAT-WS e WSeTT apoiam essa abordagem.}
+\end{frame}
+
+% 8.4.1 - Figura 8.12: Exemplo de mutação em SOAP
+\begin{frame}{8.4.1 Mutação (2/4): Exemplo em SOAP}
+  \vfill
+  \begin{center}
+    \includegraphics[trim=34bp 26bp 34bp 26bp,clip,width=\linewidth,height=6.25cm,keepaspectratio]{imagens-cap08/8_12.jpeg}
+  \end{center}
+  \src{Offutt e Xu em Emer et al., Fig. 8.12}
+  \note{\textbf{0:35} \enspace A Figura 8.12 mostra o operador Unauthorized()
+    aplicado ao corpo de uma mensagem SOAP de login. A requisição original envia
+    o usuário Pedro e a senha Rs12aM. Na mensagem mutante, o argumento da senha
+    recebe a injeção OR 1 = 1. Quando o serviço monta a consulta SQL sem
+    tratamento, a cláusula WHERE torna-se sempre verdadeira, expondo a falha de
+    injeção de SQL.}
 \end{frame}
 
 % 8.4.1 - Tópico 3: Teste de Esquemas XML
@@ -1228,28 +1337,6 @@ falhas específicas e vulnerabilidades de segurança.}
     (Cross-Site Scripting, como o envio de scripts em fóruns via Common Gateway
     Interface) e as ferramentas WAVES (Web Application Vulnerability and Error
     Scanner), SecuBat e CRAWL-JAX, que detectam ambos os tipos.}
-\end{frame}
-
-% 8.4 - Aplicação na biblioteca
-\begin{frame}{8.4 Na biblioteca: mutação e injeção de erros}
-  \begin{block}{8.4.1 Mutação — DVP no limite de busca (regra fictícia: 1 a 50)}
-    \footnotesize
-    \begin{itemize}
-      \item \textbf{Original:} \texttt{limite=50} $\rightarrow$ aceitar busca.
-      \item \textbf{Mutante:} \texttt{limite=51} $\rightarrow$ informar erro de validação.
-    \end{itemize}
-  \end{block}
-  \begin{block}{8.4.2 Injeção de Erros — Serviço de reservas indisponível}
-    \footnotesize
-    Antes da gravação, simula-se indisponibilidade: a tela informa a falha e a
-    consulta posterior confirma que nenhuma reserva foi criada.
-  \end{block}
-  \src{Aplicação da seção 8.4 (8.4.1 e 8.4.2)}
-  \note{\textbf{0:45} \enspace Conecte as duas técnicas à jornada da
-    biblioteca. Com DVP (8.4.1), alterar apenas o limite de 50 para 51 testa o
-    contrato de validação. Com injeção de erro (8.4.2), simular a
-    indisponibilidade do serviço antes da gravação verifica a reação tanto na
-    interface quanto na persistência.}
 \end{frame}
 
 % 22
