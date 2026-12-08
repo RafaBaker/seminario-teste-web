@@ -116,41 +116,253 @@
 % 06
 \transicao{Teste Estrutural}{Passe da jornada para os objetos e dados que a sustentam.}
 
-% 07
-\begin{frame}{O ORD mostra quem participa da busca}
-  \centering
-   \begin{tikzpicture}[node distance=1.6cm]
-    \node[caixa] (c) {Página-cliente\\Bib};
-    \node[caixa,right=of c] (s) {Página-servidora\\Bib};
-    \node[caixa,right=of s] (b) {Componente\\BuscaBib};
-    \node[caixa,below=.9cm of s] (r) {Página-cliente\\BibCompleta};
-    \draw[fluxo] (c) -- node[rotulo,above]{requisição} (s);
-    \draw[fluxo] (s) -- node[rotulo,above]{chamada} (b);
-    \draw[fluxo] (s) -- node[rotulo,right]{resposta} (r);
-    \draw[fluxo] (r.west) -| node[rotulo,pos=.25,below]{navegação} (c.south);
-  \end{tikzpicture}
-
-  {\footnotesize Recorte didático da Figura 8.1 do capítulo.}
-  \note{\textbf{1:30} \enspace ORD é diagrama de relações de objetos.
-    Os nós são objetos. As ligações mostram relações como requisição,
-    resposta e navegação. Em Bib, a pessoa digita o termo e envia o
-    formulário. A página servidora chama BuscaBib e produz BibCompleta.
-    O link de retorno a Bib é uma relação de navegação.}
+% 8.2 - Visão geral
+\begin{frame}{8.2 Teste estrutural: visão geral}
+  \small
+  \begin{tbox}{Ideia central}
+    O teste estrutural para aplicações Web \textbf{estende os critérios
+    tradicionais} de software convencional por meio de \textbf{grafos e modelos}
+    que abstraem o \textbf{fluxo de controle} e o \textbf{fluxo de dados} da
+    aplicação [14], [17], [18], [21], [27].
+  \end{tbox}
+  \medskip
+  A seção detalha \textbf{três propostas principais} da literatura:
+  \begin{enumerate}
+    \item \textbf{Liu et al.} [18]: objetos e fluxo de dados.
+    \item \textbf{Ricca e Tonella} [27]: metamodelo UML.
+    \item \textbf{Di Lucca et al.} [21]: unidade e integração com diagramas de classes.
+  \end{enumerate}
+  \src{Emer et al., seção 8.2}
+  \note{\textbf{0:45} \enspace O teste estrutural de aplicações Web parte dos
+    critérios já usados em software convencional e os estende com grafos e
+    modelos que abstraem o fluxo de controle e o fluxo de dados. A seção
+    apresenta três propostas: Liu et al., baseada em objetos e fluxo de dados;
+    Ricca e Tonella, baseada em um metamodelo UML; e Di Lucca et al., que
+    trata teste de unidade e integração com diagramas de classes.}
 \end{frame}
 
-% 08
-\begin{frame}{O termo da busca precisa chegar ao ponto de uso}
-  \begin{block}{Associação definição-uso}
-    Termo no formulário $\rightarrow$ requisição HTTP
-    $\rightarrow$ consulta ao acervo.
-  \end{block}
-  \textbf{Teste:} buscar dois termos e conferir cada resultado.
-  \note{\textbf{1:45} \enspace Uma associação definição-uso liga a
-    atribuição de um valor ao ponto em que ele é consumido, sem
-    redefinição no caminho. Prepare livros diferentes para os termos
-    Redes e Banco de Dados. Faça as duas buscas em sequência.
-    Um dado desatualizado pode fazer a segunda consulta usar o termo
-    anterior. O GFCC representa associações desse tipo entre páginas.}
+% 8.2.1 - Liu et al.: elementos e modelos
+\begin{frame}{Liu et al.: três modelos e três elementos básicos}
+  \footnotesize
+  A proposta de Liu et al. [18] captura a aplicação com três modelos:
+  \textbf{objeto}, \textbf{fluxo de controle e de dados} e
+  \textbf{comportamento} (este último tratado na Seção 8.3).
+
+  \smallskip
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.31\textwidth}
+      \begin{tbox}{Página-cliente}
+        \footnotesize
+        Documento \textbf{HTML} (\emph{HyperText Markup Language}) ou
+        \textbf{XML} (\emph{Extensible Markup Language}) com \emph{scripts}
+        embutidos.
+      \end{tbox}
+    \end{column}
+    \begin{column}{0.34\textwidth}
+      \begin{tbox}{Página-servidora}
+        \footnotesize
+        \emph{Script} \textbf{CGI} (\emph{Common Gateway Interface}),
+        \textbf{ASP} (\emph{Active Server Page}), \textbf{JSP}
+        (\emph{Java Server Page}) ou \emph{servlet}, executado no servidor.
+      \end{tbox}
+    \end{column}
+    \begin{column}{0.31\textwidth}
+      \begin{tbox}{Componente}
+        \footnotesize
+        \emph{Template} HTML, \emph{Java applet}, \emph{ActiveX Control},
+        \emph{Java Bean} ou módulo que interage com páginas ou outros
+        componentes.
+      \end{tbox}
+    \end{column}
+  \end{columns}
+  \src{Liu et al. [18] em Emer et al., seção 8.2}
+  \note{\textbf{1:00} \enspace Liu et al. usam três modelos: de objeto, de
+    fluxo de controle e de dados, e de comportamento, que fica para a Seção
+    8.3. Os elementos básicos são a página-cliente, a página-servidora e o
+    componente. Na biblioteca, Bib é uma página-cliente, a página que processa
+    a busca é uma página-servidora e BuscaBib é um componente.}
+\end{frame}
+
+% 8.2.1 - Liu et al.: modelo de objeto
+\begin{frame}{Liu et al.: modelo de objeto e os sete relacionamentos do ORD}
+  \footnotesize
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.44\textwidth}
+      Os elementos são tratados como \textbf{objetos} (com atributos e
+      operações) e representados pelo \textbf{Diagrama de Relação de Objeto}
+      (\emph{Object Relation Diagram} --- ORD).
+
+      \smallskip
+      \begin{itemize}
+        \item \textbf{Nós:} objetos.
+        \item \textbf{Ramos:} sete tipos de relacionamento.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.54\textwidth}
+      \begin{tabular}{@{}lp{5.6cm}@{}}
+        \toprule
+        \textbf{Sigla} & \textbf{Relacionamento}\\
+        \midrule
+        \texttt{I}   & Herança\\
+        \texttt{Ag}  & Agregação\\
+        \texttt{As}  & Associação\\
+        \texttt{N}   & Navegação entre páginas-cliente\\
+        \texttt{Req} & Requisição de página-cliente para página-servidora\\
+        \texttt{Rs}  & Resposta de página-servidora para página-cliente\\
+        \texttt{Rd}  & Redirecionamento entre páginas-servidoras\\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+  \end{columns}
+  \src{Liu et al. [18] em Emer et al., seção 8.2}
+  \note{\textbf{1:00} \enspace No modelo de objeto, cada elemento da
+    aplicação é um objeto com atributos e operações. O ORD tem os objetos como
+    nós e sete tipos de relacionamento nos ramos: herança, agregação,
+    associação, navegação entre páginas-cliente, requisição da página-cliente
+    para a página-servidora, resposta da página-servidora para a
+    página-cliente e redirecionamento entre páginas-servidoras. No próximo
+    slide, a Figura 8.1 mostra um exemplo completo.}
+\end{frame}
+
+% 8.2.1 - Figura 8.1: exemplo de ORD
+\begin{frame}{Figura 8.1: exemplo de ORD para a aplicação da biblioteca}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.54\textwidth}
+      \includegraphics[width=\linewidth,height=5.2cm,keepaspectratio]{imagens-cap08/figura-8.01.jpg}
+    \end{column}
+    \begin{column}{.43\textwidth}
+      \begin{tbox}{Busca no acervo}
+        \tiny
+        \begin{enumerate}\setlength{\itemsep}{1pt}
+          \item O usuário fornece \textbf{autor}, \textbf{título} ou
+                \textbf{assunto} na página-cliente \texttt{Bib}.
+          \item A página-servidora \texttt{Bib} pede ao componente
+                \texttt{BuscaBib} a verificação do acervo.
+          \item É gerada a página-cliente \texttt{BibCompleta}, com o
+                resultado da busca.
+          \item Ela pode levar a informações sobre o livro, por requisição à
+                página-servidora \texttt{InfBib}.
+          \item \texttt{InfBib} pede ao componente \texttt{BuscaInfBib} o
+                carregamento das informações e gera a página-cliente
+                \texttt{InfBibCompleta}.
+          \item As páginas geradas têm ligação para a página-cliente
+                \texttt{Bib}.
+        \end{enumerate}
+      \end{tbox}
+    \end{column}
+  \end{columns}
+  \src{Emer et al., Fig. 8.1}
+  \note{\textbf{1:30} \enspace Esta é a Figura 8.1 do capítulo, o ORD
+    completo da aplicação que busca informações sobre o acervo de uma
+    biblioteca. O usuário informa autor, título ou assunto na página-cliente
+    Bib. A requisição vai para a página-servidora Bib, que pede ao componente
+    BuscaBib a verificação do acervo, relação de associação. A resposta gera
+    a página-cliente BibCompleta. Dela, uma requisição à página-servidora
+    InfBib pede ao componente BuscaInfBib o carregamento das informações e
+    gera a página InfBibCompleta. As páginas geradas têm ligação de
+    navegação de volta para Bib. Aponte no diagrama cada sigla: Req, As, Rs
+    e N.}
+\end{frame}
+
+% 8.2.1 - Liu et al.: grafos
+\begin{frame}{Liu et al.: grafos de fluxo de controle e de dados}
+  \footnotesize
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.485\textwidth}
+      \begin{tbox}{GFC}
+        \scriptsize
+        \textbf{Grafo de Fluxo de Controle} (\emph{Control Flow Graph}):
+        fluxo de controle e definições e usos de variáveis, para cada
+        \textbf{função individualmente}.
+      \end{tbox}
+      \begin{tbox}{GFCI}
+        \scriptsize
+        \textbf{GFC Interprocedimental} (\emph{Interprocedural Control Flow
+        Graph}): associações definição-uso entre variáveis definidas em uma
+        função e usadas em outra.
+      \end{tbox}
+    \end{column}
+    \begin{column}{0.485\textwidth}
+      \begin{tbox}{GFCO}
+        \scriptsize
+        \textbf{GFC de Objeto} (\emph{Object Control Flow Graph}): reúne os
+        GFCs e GFCIs de um objeto para representar associações definição-uso
+        de \textbf{diferentes sequências de invocação} de funções, que variam
+        conforme a interação do usuário.
+      \end{tbox}
+      \begin{tbox}{GFCC}
+        \scriptsize
+        \textbf{GFC Composto} (\emph{Composite Control Flow Graph}): conecta
+        GFCs ou GFCIs de \textbf{páginas que interagem}, descrevendo o fluxo
+        de informações (definição-uso) via hiperlinks ou submissão de
+        formulários.
+      \end{tbox}
+    \end{column}
+  \end{columns}
+  \src{Liu et al. [18] em Emer et al., seção 8.2}
+  \note{\textbf{1:15} \enspace Os quatro grafos crescem em abrangência. O GFC
+    cobre uma função, com seu controle e suas definições e usos de variáveis.
+    O GFCI liga funções e captura definição em uma e uso em outra. O GFCO
+    reúne GFCs e GFCIs de um objeto para tratar sequências de invocação
+    diferentes, que dependem do que o usuário faz. O GFCC conecta páginas que
+    interagem por hiperlinks ou submissão de formulários. Na biblioteca, o
+    termo digitado no formulário é a definição, e a consulta ao acervo é o
+    uso.}
+\end{frame}
+
+% 8.2.1 - Liu et al.: níveis
+\begin{frame}{Liu et al.: cinco níveis, três perspectivas}
+  \footnotesize
+  A partir dos grafos, Liu et al. [18] definem \textbf{cinco níveis} que
+  exploram associações definição-uso sob três perspectivas:
+
+  \smallskip
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.37\textwidth}
+      \begin{tbox}{Intraobjeto}
+        \scriptsize
+        \begin{itemize}\setlength{\itemsep}{1pt}
+          \item \textbf{Função:} funções isoladas, com GFC.
+          \item \textbf{Agrupamento de funções:} funções de um mesmo objeto,
+                com GFCI.
+          \item \textbf{Objeto:} sequências de invocação, com GFCO; exige
+                \textbf{critério de seleção} para limitar o número de
+                sequências.
+        \end{itemize}
+      \end{tbox}
+    \end{column}
+    \begin{column}{0.31\textwidth}
+      \begin{tbox}{Interobjetos}
+        \scriptsize
+        \begin{itemize}\setlength{\itemsep}{1pt}
+          \item \textbf{Agrupamento de objetos:} objetos que trocam mensagens.
+          \item \textbf{Direta:} chamadas de função, via GFCI.
+          \item \textbf{Indireta:} transmissão entre páginas via HTTP
+                (\emph{HyperText Transfer Protocol}), usando GFCC.
+        \end{itemize}
+      \end{tbox}
+    \end{column}
+    \begin{column}{0.28\textwidth}
+      \begin{tbox}{Intercliente}
+        \scriptsize
+        \begin{itemize}\setlength{\itemsep}{1pt}
+          \item \textbf{Aplicação:} variáveis de escopo da aplicação
+                compartilhadas por \textbf{múltiplos clientes simultâneos}.
+          \item Análogo ao teste de programas \textbf{concorrentes}.
+        \end{itemize}
+      \end{tbox}
+    \end{column}
+  \end{columns}
+  \src{Liu et al. [18] em Emer et al., seção 8.2}
+  \note{\textbf{1:15} \enspace Na perspectiva intraobjeto estão três níveis:
+    função, com GFC; agrupamento de funções, com GFCI; e objeto, com GFCO, que
+    precisa de um critério de seleção porque o número de sequências de
+    invocação cresce muito. Na perspectiva interobjetos, o agrupamento de
+    objetos cobre mensagens diretas, por chamada de função com GFCI, e
+    indiretas, por transmissão entre páginas via HTTP com GFCC. Na perspectiva
+    intercliente, o nível de aplicação avalia variáveis compartilhadas por
+    vários clientes ao mesmo tempo, de forma análoga ao teste de programas
+    concorrentes.}
 \end{frame}
 
 % 09
@@ -174,28 +386,262 @@
     clientes sobre variáveis compartilhadas.}
 \end{frame}
 
-% 10
-\begin{frame}{Visitar todas as páginas pode deixar ligações sem teste}
-  \centering
-  \begin{tikzpicture}[node distance=1.4cm]
-    \node[caixa] (b) {Buscar};
-    \node[caixa,right=of b] (r) {Resultados};
-    \node[caixa,right=of r] (d) {Detalhes};
-    \draw[fluxo] (b) -- (r);
-    \draw[fluxo] (r) -- (d);
-    \draw[fluxo,dashed] (d.south) to[bend left=32]
-      node[rotulo,below]{ligação ainda não percorrida} (b.south);
-  \end{tikzpicture}
+% 8.2.2 - Ricca e Tonella: metamodelo, estático e dinâmico
+\begin{frame}{Ricca e Tonella: metamodelo UML, teste estático e dinâmico}
+  \footnotesize
+  Ricca e Tonella [27] representam uma aplicação Web genérica por um
+  \textbf{metamodelo UML} (\emph{Unified Modeling Language}), instanciado para
+  a aplicação sob teste, com \textbf{sete classes}: Página Web, Página
+  Estática, Página Dinâmica, \emph{Frame}, Página no \emph{Frame}, Formulário e
+  Ramo Condicional.
+
+  \smallskip
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.51\textwidth}
+      \begin{tbox}{Teste estático}
+        \scriptsize
+        Analisa caminhos de navegação e fluxo de informações \textbf{sem
+        executar} a aplicação. Revela:
+        \begin{itemize}\setlength{\itemsep}{0pt}
+          \item páginas inalcançáveis;
+          \item páginas fantasmas (ligações pendentes);
+          \item \emph{frames} alcançados;
+          \item dependências de dados (uso de variável não definida ou com
+                definição incorreta);
+          \item páginas cruzadas (dominadoras);
+          \item caminho mais curto.
+        \end{itemize}
+      \end{tbox}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \begin{tbox}{Teste dinâmico}
+        \scriptsize
+        \textbf{Executa} casos de teste formados por:
+        \begin{itemize}\setlength{\itemsep}{1pt}
+          \item \textbf{sequências de páginas}, derivadas de expressões
+                algébricas de caminho;
+          \item combinadas a \textbf{dados de entrada} selecionados por
+                técnicas funcionais (como análise de valores-limite).
+        \end{itemize}
+      \end{tbox}
+    \end{column}
+  \end{columns}
+  \src{Ricca e Tonella [27] em Emer et al., seção 8.2}
+  \note{\textbf{1:15} \enspace O metamodelo UML tem sete classes e é instanciado
+    para a aplicação sob teste. Dele saem duas abordagens. O teste estático
+    não executa a aplicação: analisa caminhos de navegação e fluxo de
+    informações e revela páginas inalcançáveis, páginas fantasmas, que são
+    ligações pendentes, frames alcançados, dependências de dados, páginas
+    cruzadas e o caminho mais curto. O teste dinâmico executa casos de teste
+    formados por sequências de páginas, derivadas de expressões algébricas de
+    caminho, combinadas a dados de entrada escolhidos por técnicas funcionais,
+    como análise de valores-limite.}
+\end{frame}
+
+% 8.2.2 - Figura 8.2: metamodelo
+\begin{frame}{Figura 8.2: metamodelo para uma aplicação Web genérica}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.52\textwidth}
+      \includegraphics[width=\linewidth,height=5.6cm,keepaspectratio]{imagens-cap08/figura-8.02.jpg}
+    \end{column}
+    \begin{column}{.45\textwidth}
+      \begin{tbox}{As sete classes}
+        \tiny
+        \begin{itemize}\setlength{\itemsep}{1pt}
+          \item \textbf{Página Web:} informações visualizadas pelo usuário,
+                ligações para outras páginas, formulários e \emph{frames}.
+          \item \textbf{Página Estática:} página Web com conteúdo fixo.
+          \item \textbf{Página Dinâmica:} conteúdo dependente do
+                processamento no servidor e de informações fornecidas pelo
+                usuário.
+          \item \textbf{\emph{Frame}:} região na página Web, cuja navegação
+                pode ser independente.
+          \item \textbf{Página no \emph{Frame}:} carregamento de uma página
+                em um \emph{frame} diferente, ativado por uma ligação da
+                página anterior.
+          \item \textbf{Formulário:} conjunto de variáveis de entrada,
+                fornecidas pelo usuário para gerar uma página dinâmica.
+          \item \textbf{Ramo Condicional:} condição que, satisfeita por
+                valores de entrada, provoca alterações na página Web.
+        \end{itemize}
+      \end{tbox}
+    \end{column}
+  \end{columns}
+  \src{Ricca e Tonella [27] em Emer et al., Fig. 8.2}
+  \note{\textbf{1:15} \enspace Esta é a Figura 8.2, adaptada de Ricca e
+    Tonella. Todas as páginas especializam Página Web: a estática tem
+    conteúdo fixo e a dinâmica depende do processamento no servidor e dos
+    dados do usuário. Um formulário reúne as variáveis de entrada que geram
+    uma página dinâmica. Frames são regiões com navegação independente, e a
+    Página no Frame carrega uma página em outro frame, a partir de uma
+    ligação. O Ramo Condicional guarda a condição que, satisfeita pelos
+    valores de entrada, altera a página.}
+\end{frame}
+
+% 8.2.2 - Ricca e Tonella: critérios e ferramentas
+\begin{frame}{Ricca e Tonella: cinco critérios estruturais e ferramentas}
+  \footnotesize
+  No teste dinâmico, são propostos \textbf{cinco critérios estruturais}:
+
+  \smallskip
+  \scriptsize
+  \begin{tabular}{@{}p{.26\linewidth}p{.66\linewidth}@{}}
+    \toprule
+    \textbf{Critério} & \textbf{Exigência}\\
+    \midrule
+    Teste de Página & Visitar cada página ao menos uma vez.\\
+    Teste de Ligação & Percorrer cada hiperlink ao menos uma vez.\\
+    Teste de Definição-Uso & Exercitar \textbf{todos os caminhos} de cada associação definição-uso.\\
+    Teste de Todos-Usos & Exercitar \textbf{ao menos um caminho} para cada associação definição-uso.\\
+    Teste de Todos-Caminhos & Percorrer cada caminho da aplicação.\\
+    \bottomrule
+  \end{tabular}
+
+  \smallskip
+  \begin{ibox}[top=2pt,bottom=2pt]
+    \footnotesize \textbf{Atenção:} Definição-Uso e Todos-Caminhos podem ser
+    \textbf{inviáveis} em aplicações grandes, pelo número excessivo de elementos.
+  \end{ibox}
+  \vspace{2pt}
+  \begin{ibox}[top=2pt,bottom=2pt]
+    \footnotesize \textbf{Processo semiautomático:} \textbf{ReWeb} extrai as
+    páginas e gera a instância do metamodelo UML; \textbf{TestWeb} gera e
+    executa os casos de teste e calcula o nível de cobertura.
+  \end{ibox}
+  \src{Ricca e Tonella [27] em Emer et al., seção 8.2}
+  \note{\textbf{1:30} \enspace Os cinco critérios vão do mais simples ao mais
+    exigente. Página visita cada página. Ligação percorre cada hiperlink.
+    Definição-Uso exercita todos os caminhos de cada associação
+    definição-uso, enquanto Todos-Usos exige ao menos um caminho por
+    associação. Todos-Caminhos percorre cada caminho da aplicação. Definição-Uso
+    e Todos-Caminhos podem ser inviáveis em aplicações grandes. O processo é
+    semiautomático: o ReWeb extrai as páginas e gera a instância do
+    metamodelo, e o TestWeb gera e executa os casos e calcula a cobertura.}
+\end{frame}
+
+% 8.2.2 - Figura 8.3 e Exemplo 1
+\begin{frame}{Figura 8.3: instância do metamodelo para a biblioteca}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.38\textwidth}
+      \centering
+      \includegraphics[width=\linewidth,height=6.1cm,keepaspectratio]{imagens-cap08/figura-8.03.jpg}
+    \end{column}
+    \begin{column}{.59\textwidth}
+      \scriptsize
+      Fragmento do metamodelo instanciado para a aplicação da biblioteca,
+      com os caminhos de navegação possíveis. A expressão de caminho
+      \[
+        e_1\,(e_2 + (e_3\,e_4\,e_5\,(e_6 + e_7)))
+      \]
+      e os dados de entrada do testador geram casos de teste para o critério
+      \textbf{Teste de Página}.
+
+      \smallskip
+      \begin{tbox}{Exemplo 1: casos de teste (Teste de Página)}
+        \tiny
+        \begin{enumerate}\setlength{\itemsep}{1pt}
+          \item \texttt{pagWeb0, pagWeb1\{usuario, senha\}}
+          \item \texttt{pagWeb0, pagWeb2\{usuario, senha\}, pagWeb3,
+                pagWeb4\{palavra\}}
+          \item \texttt{pagWeb0, pagWeb2\{usuario, senha\}, pagWeb3,
+                pagWeb5\{palavra\}}
+        \end{enumerate}
+      \end{tbox}
+    \end{column}
+  \end{columns}
+  \src{Ricca e Tonella [27] em Emer et al., Fig. 8.3 e Exemplo 1}
+  \note{\textbf{1:30} \enspace Esta é a Figura 8.3, uma instância do
+    metamodelo para a biblioteca. Parta de pagWeb0, que leva a um formulário
+    de login pela aresta e1. Com e2, usuário não reconhecido, chega a
+    pagWeb1. Com e3, usuário válido, chega a pagWeb2, e daí, por e4, a um
+    segundo formulário, que leva por e5 a pagWeb3. Ali, e6 trata palavra não
+    registrada e chega a pagWeb4, e e7 trata palavra registrada e chega a
+    pagWeb5. A expressão de caminho resume esses percursos. Com os dados de
+    entrada escolhidos pelo testador, saem os três casos do Exemplo 1, que
+    juntos visitam todas as páginas e satisfazem o Teste de Página.}
+\end{frame}
+
+% 8.2.3 - Di Lucca et al.: modelos e casos de teste
+\begin{frame}{Di Lucca et al.: teste de unidade e integração}
+  \footnotesize
+  Di Lucca et al. [21] propõem uma abordagem de \textbf{unidade e integração}
+  apoiada por dois modelos:
+
+  \smallskip
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.52\textwidth}
+      \begin{tbox}{Modelo de teste (diagrama de classes)}
+        \scriptsize
+        Representa páginas Web, páginas-cliente, páginas-servidoras, páginas
+        estáticas e dinâmicas, \emph{frames}, formulários e relacionamentos
+        como \textbf{usa}, \textbf{modifica}, \textbf{redireciona},
+        \textbf{constrói}, \textbf{submete}, \textbf{ativa} e
+        \textbf{restaura}.
+      \end{tbox}
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \begin{tbox}{Modelo de requisitos funcionais}
+        \scriptsize
+        Por exemplo, diagramas de casos de uso.
+      \end{tbox}
+    \end{column}
+  \end{columns}
 
   \medskip
-  ReWeb recupera o modelo. TestWeb gera e executa casos.
-  \note{\textbf{2:00} \enspace Percorra as três páginas. O retorno
-    direto de Detalhes para Buscar fica sem cobertura. Distinga examinar
-    o modelo estaticamente, como verificar alcançabilidade, de executar
-    o sistema. Todos-usos exige ao menos um caminho por associação
-    definição-uso. Critérios baseados em todos os caminhos podem elevar
-    muito o custo. Nas ferramentas de Ricca e Tonella, o testador
-    escolhe o critério e avalia as saídas.}
+  \begin{itemize}
+    \item Casos de teste selecionados a partir dos \textbf{requisitos
+          funcionais} (por exemplo, com \textbf{tabela de decisão} ou
+          \textbf{particionamento em classes de equivalência}).
+    \item Execução com \textbf{módulos pseudocontrolados}, que simulam objetos
+          externos.
+  \end{itemize}
+  \src{Di Lucca et al. [21] em Emer et al., seção 8.2}
+  \note{\textbf{1:00} \enspace Di Lucca et al. usam dois modelos. O modelo de
+    teste é um diagrama de classes com páginas Web, páginas-cliente e
+    servidoras, estáticas e dinâmicas, frames, formulários e relacionamentos
+    como usa, modifica, redireciona, constrói, submete, ativa e restaura. O
+    modelo de requisitos funcionais pode ser, por exemplo, um diagrama de
+    casos de uso. Os casos de teste saem dos requisitos, por tabela de decisão
+    ou classes de equivalência, e são executados com módulos pseudocontrolados
+    para simular objetos externos.}
+\end{frame}
+
+% 8.2.3 - Di Lucca et al.: integração
+\begin{frame}{Di Lucca et al.: ordem de integração com ciclos}
+  \footnotesize
+  No teste de integração, o principal desafio é \textbf{definir a ordem de
+  integração} quando há \textbf{ciclos} entre páginas conectadas. A solução
+  segue cinco passos:
+
+  \smallskip
+  \begin{enumerate}
+    \item Gerar um grafo a partir do modelo de teste (nós como páginas e
+          componentes internos; ligações como relacionamentos).
+    \item Associar a cada ligação um \textbf{peso} proporcional à quantidade de
+          parâmetros transmitidos.
+    \item Eliminar ligações de \textbf{menor peso} até obter um grafo
+          \textbf{acíclico}.
+    \item Computar uma \textbf{ordem topológica} do grafo acíclico resultante.
+    \item Executar o teste de integração seguindo a ordem topológica obtida.
+  \end{enumerate}
+
+  \smallskip
+  \begin{ibox}[top=2pt,bottom=2pt]
+    \footnotesize \textbf{Ferramentas:} WAT (\emph{Web Application Testing}:
+    geração, execução e avaliação de casos de teste) \enspace|\enspace
+    usa a análise estática da engenharia reversa WARE (\emph{Web Application
+    Reverse Engineering}) [20]
+  \end{ibox}
+  \src{Di Lucca et al. [21] e [20] em Emer et al., seção 8.2}
+  \note{\textbf{1:15} \enspace Quando há ciclos entre páginas, não está claro
+    qual página integrar primeiro. A solução tem cinco passos: gerar um grafo
+    do modelo de teste, com páginas e componentes internos como nós; dar a
+    cada ligação um peso proporcional ao número de parâmetros transmitidos;
+    eliminar as ligações de menor peso até o grafo ficar acíclico; calcular
+    uma ordem topológica; e integrar nessa ordem. Isso quebra os ciclos
+    sacrificando as ligações com menos dados. A ferramenta WAT gera, executa
+    e avalia casos de teste, e usa a análise estática produzida pela
+    ferramenta de engenharia reversa WARE.}
 \end{frame}
 
 % 11
