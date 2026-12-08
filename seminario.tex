@@ -1254,83 +1254,402 @@ falhas específicas e vulnerabilidades de segurança.}
 
 % 22
 \transicao{Teste Baseado em Sessões do Usuário}{Passe dos cenários concebidos
-pelo testador para sequências inspiradas no uso observado.}
+pelo testador para sequências derivadas de registros reais de uso.}
 
-% 23
-\begin{frame}{Sessões registradas fornecem casos de teste}
-  \begin{block}{Sessão de exemplo}
-    Buscar $\rightarrow$ abrir detalhes $\rightarrow$ reservar.
-  \end{block}
-  \begin{enumerate}
-    \item Reproduzir uma sessão.
-    \item Combinar dados de sessões diferentes.
-    \item Alterar uma requisição da sequência.
-  \end{enumerate}
-  \note{\textbf{1:30} \enspace Uma sessão registra interações como URLs
-    e valores de entrada. Elbaum et al. propõem reaproveitar uma sessão,
-    combinar dados de sessões diferentes ou modificar uma parte para
-    explorar outro cenário. Ao combinar dados, preserve pré-condições
-    relevantes, como a identidade de teste e a disponibilidade do livro.}
+% 8.5 - Ideia central
+\begin{frame}{8.5 Ideia central: sessões de usuário}
+  \footnotesize
+  Usa registros de \textbf{interações reais} com o site para montar testes. Uma
+  \textbf{sessão} é a sequência de requisições feitas durante uma visita, com
+  \textbf{URLs} e dados enviados (\textbf{parâmetros} e \textbf{cookies})
+  gravados pelo servidor. O teste baseado em sessão do usuário é uma técnica de teste funcional que
+  seleciona casos de teste de uma lista de interações realizadas pelo usuário.
+
+  \smallskip
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.46\textwidth}
+      \begin{tbox}{Como delimitar uma visita}
+        \scriptsize\setlength{\itemsep}{2pt}
+        \begin{itemize}
+          \item O texto usa \textbf{IP} e \textbf{tempo limite} para identificar
+                início e fim da sessão.       
+          \item O essencial é \textbf{agrupar as requisições} que pertencem à
+                mesma visita.
+        \end{itemize}
+      \end{tbox}
+    \end{column}
+    \begin{column}{0.51\textwidth}
+      \begin{tbox}{Exemplo: sessões registradas}
+        \scriptsize\setlength{\itemsep}{2pt}
+        \begin{itemize}
+          \item \textbf{Sessão $U_1$:} buscar ``tênis'' $\rightarrow$ abrir
+                produto 42 $\rightarrow$ adicionar 42 ao carrinho $\rightarrow$
+                checkout.
+          \item \textbf{Sessão $U_2$:} buscar ``camisa'' $\rightarrow$ abrir
+                produto 17 $\rightarrow$ adicionar 17 ao carrinho $\rightarrow$
+                checkout.
+          \item \textbf{Dados enviados:} \texttt{q=tênis}, \texttt{produto=42}
+                ou um \emph{cookie} que identifica a sessão.
+        \end{itemize}
+      \end{tbox}
+    \end{column}
+  \end{columns}
+  \src{Elbaum et al. em Emer et al., seção 8.5}
+  \note{\textbf{1:15} \enspace O teste baseado em sessões aproveita registros
+    reais do servidor — URLs, parâmetros e cookies — para construir casos de
+    teste. Uma sessão agrupa a sequência de requisições de uma visita, como
+    buscar um produto, abrir a página dele e adicioná-lo ao carrinho. O texto
+    menciona IP e tempo limite para identificar início e fim; destaque que, na
+    prática, o IP sozinho pode ser impreciso quando várias pessoas o
+    compartilham, mas o ponto central é agrupar requisições da mesma visita.
+    Apresente as sessões U1 (tênis, produto 42) e U2 (camisa, produto 17), que
+    servirão de base para as três técnicas.}
 \end{frame}
 
-% 24
-\begin{frame}{Sessões frequentes podem deixar casos raros em aberto}
-  \begin{block}{Cenário raro}
-    O livro aparece na busca e fica indisponível antes da reserva.
-  \end{block}
-  \begin{itemize}
-    \item Agrupar sequências semelhantes reduz repetições.
-    \item Priorizar conforme o risco e o objetivo do teste.
-  \end{itemize}
-  \note{\textbf{1:15} \enspace Mais sessões ajudam a representar o uso,
-    mas custam tempo de execução. Sequências ou valores raros podem
-    ficar ausentes da coleta. Selecione representantes de casos
-    semelhantes e priorize pela frequência ou pelo risco. Um critério
-    estrutural ou um modelo de comportamento ajuda a localizar o
-    cenário raro que precisa de um caso elaborado de propósito.}
+% 8.5 - Técnicas 1 e 2
+\begin{frame}{8.5 Técnicas 1 e 2: reutilizar e misturar sessões}
+  \footnotesize
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.46\textwidth}
+      \begin{tbox}{1. Reutilizar diretamente}
+        \scriptsize\setlength{\itemsep}{2pt}
+        Cada sessão registrada vira um caso de teste, \textbf{sem misturar
+        dados}:
+        \begin{itemize}
+          \item \textbf{Teste 1 ($U_1$):} busca ``tênis'' e compra o produto 42.
+          \item \textbf{Teste 2 ($U_2$):} busca ``camisa'' e compra o produto 17.
+          \item Forma simples e fiel ao uso real: 100 sessões registradas podem
+                gerar 100 testes.
+        \end{itemize}
+      \end{tbox}
+    \end{column}
+    \begin{column}{0.51\textwidth}
+      \begin{tbox}{2. Misturar dados de sessões}
+        \scriptsize\setlength{\itemsep}{2pt}
+        Combina dados de sessões distintas que normalmente aparecem juntos,
+        verificando se o site os trata corretamente:
+        \begin{itemize}
+          \item Ex.: sequência parecida com $U_1$, mas com valores de $U_2$
+                (buscar ``camisa'' e passar \texttt{produto=42} nas etapas
+                seguintes).
+          \item Revela \textbf{problemas de consistência} (ex.: exibir uma
+                camisa e adicionar outro produto ao carrinho).
+          \item O texto não fixa uma regra única: o foco é reunir dados de
+                várias sessões.
+        \end{itemize}
+      \end{tbox}
+    \end{column}
+  \end{columns}
+  \src{Elbaum et al. em Emer et al., seção 8.5}
+  \note{\textbf{1:00} \enspace Na primeira técnica, cada sessão registrada vira
+    diretamente um caso de teste, sem misturar dados: o Teste 1 repete U1 e o
+    Teste 2 repete U2; com 100 sessões registradas, podem-se gerar 100 testes.
+    Na segunda técnica, o gerador combina dados de sessões diferentes que
+    normalmente aparecem juntos para verificar se o site mantém o tratamento
+    correto — por exemplo, uma sequência semelhante à de U1 com valores de U2.
+    Essa mistura pode expor falhas de consistência, como mostrar uma camisa e
+    colocar outro produto no carrinho. O texto não detalha uma regra única; no
+    próximo slide, veja um exemplo com cookie de login e parâmetro de URL.}
+\end{frame}
+
+% 8.5 - Técnica 2: exemplo detalhado
+\begin{frame}{8.5 Técnica 2: exemplo com cookie e parâmetro}
+  \centering\scriptsize
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    \textbf{Sessão} & \textbf{Cookie de login} & \textbf{Página acessada}\\
+    \midrule
+    Rafael & \texttt{usuario=Rafael} & \texttt{/pedidos?cliente=Rafael}\\
+    Bruno  & \texttt{usuario=Bruno}  & \texttt{/pedidos?cliente=Bruno}\\
+    \bottomrule
+  \end{tabular}
+
+  \smallskip
+  \raggedright
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.485\textwidth}
+      \begin{tbox}{Mistura testada}
+        \scriptsize\setlength{\itemsep}{2pt}
+        \begin{itemize}
+          \item \textbf{Caso:} \texttt{usuario=Rafael} + \texttt{cliente=Bruno}.
+          \item \textbf{Esperado:} Rafael vê apenas os próprios pedidos ou recebe
+                \textbf{recusa de acesso}.
+          \item \textbf{Falha:} exibir os pedidos de Bruno — identidade da
+                sessão e dados pedidos ficaram incoerentes.
+        \end{itemize}
+      \end{tbox}
+    \end{column}
+    \begin{column}{0.485\textwidth}
+      \begin{tbox}{Alcance e limite}
+        \scriptsize\setlength{\itemsep}{2pt}
+        \begin{itemize}
+          \item Vale também para \textbf{itens no carrinho},
+                \textbf{identificadores de conta} e outros dados ligados entre
+                requisições.
+          \item Cria combinações incomuns para testar se essas relações
+                continuam corretas.
+          \item \textbf{Limite:} só ajuda se exercitar uma relação importante;
+                algumas misturas são irrelevantes ou formam um fluxo válido.
+        \end{itemize}
+      \end{tbox}
+    \end{column}
+  \end{columns}
+  \src{Elbaum et al. em Emer et al., seção 8.5}
+  \note{\textbf{1:00} \enspace Este exemplo ilustra a técnica 2 com dois
+    registros: Rafael acessa /pedidos?cliente=Rafael com cookie usuario=Rafael,
+    e Bruno acessa /pedidos?cliente=Bruno com cookie usuario=Bruno. Uma mistura
+    envia o cookie de Rafael junto com cliente=Bruno. O esperado é Rafael ver
+    apenas seus próprios pedidos ou receber recusa de acesso; se aparecerem os
+    pedidos de Bruno, o site falhou em manter coerentes a identidade da sessão
+    e os dados solicitados. O mesmo raciocínio vale para itens no carrinho,
+    identificadores de conta e outros dados ligados entre requisições. Destaque
+    o limite: a mistura só ajuda quando exercita uma relação importante, pois
+    algumas combinações podem ser irrelevantes ou até representar um fluxo
+    válido.}
+\end{frame}
+
+% 8.5 - Técnica 3
+\begin{frame}{8.5 Técnica 3: alterar requisições normais}
+  \footnotesize
+  O gerador parte de requisições registradas e \textbf{altera algum dado} — um
+  exemplo do texto é \textbf{remover um caractere} de um par nome-valor.
+
+  \smallskip
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.44\textwidth}
+      \begin{tbox}{Exemplos de alteração}
+        \footnotesize\setlength{\itemsep}{3pt}
+        \begin{itemize}
+          \item \texttt{q=tênis} $\longrightarrow$ \texttt{q=têni}
+          \item \texttt{produto=42} $\longrightarrow$ \texttt{produto=4}
+        \end{itemize}
+      \end{tbox}
+    \end{column}
+    \begin{column}{0.53\textwidth}
+      \begin{tbox}{O que o teste verifica}
+        \scriptsize\setlength{\itemsep}{2pt}
+        \begin{itemize}
+          \item Leva o site a situações \textbf{diferentes das visitas
+                originais}.
+          \item Avalia como a aplicação reage a \textbf{resultados
+                inesperados}, \textbf{dados inválidos} ou \textbf{erros no
+                tratamento de parâmetros}.
+        \end{itemize}
+      \end{tbox}
+    \end{column}
+  \end{columns}
+
+  \medskip
+  \begin{ibox}[top=3pt,bottom=3pt]
+    \scriptsize \textbf{3 técnicas:} reutilizar (uso real) \enspace|\enspace
+    misturar (consistência) \enspace|\enspace alterar (dados)
+  \end{ibox}
+  \src{Elbaum et al. em Emer et al., seção 8.5}
+  \note{\textbf{0:50} \enspace Na terceira técnica, o gerador modifica dados de
+    requisições normais registradas. Um exemplo do texto é remover um caractere
+    de um par nome-valor: q=tênis vira q=têni e produto=42 vira produto=4.
+    Essas entradas alteradas levam o site a caminhos fora das visitas originais
+    e verificam como a aplicação reage a resultados inesperados, dados inválidos
+    ou erros no tratamento de parâmetros.}
+\end{frame}
+
+% 8.5 - Técnica híbrida, complementaridade e limites
+\begin{frame}{8.5 Técnica híbrida, complementaridade e limites}
+  \footnotesize
+  Essas técnicas capturam a interação do usuário \textbf{automaticamente} para
+  derivar casos de teste — diferentemente de outras abordagens, em que as
+  interações são criadas pelo \textbf{testador}.
+
+  \smallskip
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.485\textwidth}
+      \begin{tbox}{Integração e complementaridade}
+        \scriptsize\setlength{\itemsep}{2pt}
+        \begin{itemize}
+          \item \textbf{Técnica híbrida:} Elbaum et al. [7] integram sessões de
+                usuário à \textbf{técnica estrutural} (ex.: Ricca e Tonella
+                [27]), reduzindo os custos de seleção de dados de teste.
+          \item \textbf{Complementaridade:} pode revelar defeitos não detectados
+                por técnicas estruturais. Ou seja, as técnicas de teste são complementares.
+        \end{itemize}
+      \end{tbox}
+    \end{column}
+    \begin{column}{0.485\textwidth}
+      \begin{tbox}{Limitações observadas}
+        \scriptsize\setlength{\itemsep}{2pt}
+        \begin{itemize}
+          \item \textbf{Entradas raras:} não revela defeitos relacionados a
+                \textbf{dados de entrada raros}.
+          \item \textbf{Eficácia vs.\ custo:} mais sessões aumentam a
+                \textbf{eficácia}, mas elevam o \textbf{custo e o tempo} de
+                execução do teste.
+        \end{itemize}
+      \end{tbox}
+    \end{column}
+  \end{columns}
+
+  \vspace{1pt}
+  \begin{ibox}[top=2pt,bottom=2pt]
+    \scriptsize \textbf{Desafio:} manter a eficácia sem pagar o custo de
+    executar todas as sessões
+  \end{ibox}
+  \src{Elbaum et al. [7] e Ricca e Tonella [27] em Emer et al., seção 8.5}
+  \note{\textbf{0:55} \enspace Destaque que o teste baseado em sessões captura
+    automaticamente a interação real do usuário para derivar casos de teste, ao
+    contrário de outras técnicas em que o testador cria as interações. Por isso,
+    Elbaum et al. propõem integrá-lo à técnica estrutural — como a de Ricca e
+    Tonella — formando uma técnica híbrida que reduz os custos de seleção de
+    dados. Ressalte também a complementaridade: sessões revelam defeitos que o
+    teste estrutural não encontra, mas não revelam defeitos ligados a entradas
+    raras. Por fim, faça a ponte para o próximo slide: mais sessões elevam a
+    eficácia, mas aumentam custo e tempo de execução.}
+\end{frame}
+
+% 8.5 - Redução e priorização
+\begin{frame}{8.5 Reduzir ou ordenar os casos de teste}
+  \footnotesize
+  Ter mais sessões pode encontrar mais defeitos, mas executar todos os casos
+  \textbf{custa tempo}.
+
+  \smallskip
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.485\textwidth}
+      \begin{tbox}{Como reduzir os testes}
+        \scriptsize\setlength{\itemsep}{2pt}
+        \begin{itemize}
+          \item \textbf{Reduzir o conjunto:} escolher um subconjunto menor que
+                cubra as \textbf{mesmas funcionalidades} (busca, página de
+                produto, carrinho e checkout).
+          \item \textbf{Agrupar casos parecidos:} reunir sessões semelhantes e
+                escolher um \textbf{caso representativo} de cada grupo.
+        \end{itemize}
+      \end{tbox}
+    \end{column}
+    \begin{column}{0.485\textwidth}
+      \begin{tbox}{Priorização (ordem de execução)}
+        \scriptsize\setlength{\itemsep}{2pt}
+        \begin{itemize}
+          \item \textbf{Diferente da redução:} não descarta casos; define a
+                \textbf{ordem de execução}.
+          \item \textbf{Critérios:} executar primeiro sessões mais
+                \textbf{frequentes} nos registros ou usar o \textbf{tamanho} do
+                teste.
+          \item \textbf{Objetivo:} detectar defeitos cedo, cobrir fluxos
+                importantes ou obter resultados rápidos.
+        \end{itemize}
+      \end{tbox}
+    \end{column}
+  \end{columns}
+
+  \vspace{4pt}
+  \begin{ibox}[top=3pt,bottom=3pt]
+    \scriptsize \textbf{Redução:} diminui a quantidade de testes
+    \enspace|\enspace \textbf{Priorização:} define a ordem de execução
+  \end{ibox}
+  \src{Elbaum et al. em Emer et al., seção 8.5}
+  \note{\textbf{1:15} \enspace Mais sessões ampliam a chance de achar defeitos,
+    mas aumentam o tempo de execução. Para reduzir a suíte, o texto destaca duas
+    estratégias: escolher um subconjunto menor que mantenha a cobertura das
+    mesmas funcionalidades — busca, página de produto, carrinho e checkout — ou
+    agrupar sessões semelhantes e selecionar um caso representativo por grupo.
+    Diferencie isso da priorização, que define a ordem de execução: por exemplo,
+    rodar primeiro sessões mais frequentes ou ordenar pelo tamanho do teste,
+    conforme o objetivo de detectar defeitos cedo, cobrir fluxos importantes ou
+    ter retorno rápido.}
 \end{frame}
 
 % 25
 \transicao{Considerações Finais}{Retome a reserva confirmada na tela e ausente
 da consulta posterior.}
 
-% 26
-\begin{frame}{A falha de reserva pede verificações complementares}
-  \begin{tabular}{@{}p{.26\linewidth}p{.65\linewidth}@{}}
-    \toprule
-    \textbf{Abordagem} & \textbf{Verificação na biblioteca}\\
-    \midrule
-    Estrutural & Acompanhar o identificador até a gravação.\\
-    Comportamento & Cobrir as transições de sucesso e rejeição.\\
-    Defeitos & Simular falha de gravação e conferir a resposta.\\
-    Sessões & Repetir a jornada até a consulta de reservas.\\
-    \bottomrule
-  \end{tabular}
-  \note{\textbf{2:00} \enspace Analise o caso inicial em quatro passos.
-    No estrutural, acompanhe o identificador que o usuário selecionou.
-    No comportamento, compare o sucesso e a rejeição e seus efeitos
-    sobre o estado. No teste baseado em defeitos, force uma falha
-    simulada para verificar o tratamento. No teste por sessões,
-    execute da busca à consulta final, onde a divergência se torna
-    visível. Relacione cada evidência a uma hipótese sobre a falha.}
+% 8.6 - Complementaridade e propósitos
+\begin{frame}{8.6 Complementaridade e propósitos das técnicas}
+  \footnotesize
+  Aplicações Web são indispensáveis e evoluem rapidamente, o que aumenta sua
+  \textbf{complexidade} e a importância do teste. As propostas do capítulo são
+  \textbf{complementares} e, em muitos casos, \textbf{dependentes da
+  tecnologia}.
+
+  \smallskip
+  \begin{tbox}{Cada abordagem atende a um propósito diferente}
+    \scriptsize\setlength{\itemsep}{3pt}
+    \begin{itemize}
+      \item \textbf{Mutação e injeção de erros:} auxiliam na detecção de
+            \textbf{brechas de segurança} (com entradas ``insanas'' que expõem
+            vulnerabilidades) e defeitos introduzidos no desenvolvimento.
+      \item \textbf{Modelos de comportamento e grafos:} permitem aplicar
+            \textbf{critérios estruturais}.
+      \item \textbf{Sessões do usuário:} derivam casos voltados à
+            \textbf{funcionalidade}, verificando se a aplicação está de acordo
+            com sua especificação.
+    \end{itemize}
+  \end{tbox}
+
+  \vspace{4pt}
+  \begin{ibox}[top=3pt,bottom=3pt]
+    \scriptsize \textbf{Dependência tecnológica:} uma tecnologia particular
+    requer um tipo de teste específico
+  \end{ibox}
+  \src{Emer et al., seção 8.6}
+  \note{\textbf{1:00} \enspace Destaque o panorama geral das considerações
+    finais: as aplicações Web tornaram-se indispensáveis e suas tecnologias
+    evoluem rápido, elevando a complexidade e a importância do teste. As
+    abordagens são complementares, frequentemente dependentes da tecnologia e
+    usadas com propósitos distintos: mutação e injeção de erros ajudam a expor
+    vulnerabilidades de segurança com entradas anômalas e defeitos de
+    desenvolvimento; modelos de comportamento e grafos habilitam critérios
+    estruturais; e sessões do usuário geram testes ligados à funcionalidade e à
+    especificação.}
 \end{frame}
 
-% 27
-\begin{frame}{Cada técnica verifica um aspecto da jornada}
-  \begin{itemize}
-    \item \textbf{Estrutural} — caminhos e fluxo de dados.
-    \item \textbf{Comportamento} — estados e transições.
-    \item \textbf{Defeitos} — reação a condições anômalas.
-    \item \textbf{Sessões} — sequências de uso.
-  \end{itemize}
-  \medskip
-   \centering\textbf{Combine as abordagens conforme o risco da operação.}
-  \note{\textbf{1:15} \enspace Retome a conclusão do capítulo.
-    As técnicas são complementares, e o objetivo do teste orienta
-    a seleção. Uma equipe com tempo limitado pode priorizar uma
-    operação crítica e combinar as evidências adequadas. Na biblioteca,
-    a reserva confirmada deve corresponder ao registro que o usuário
-    consegue consultar.}
+% 8.6 - Tendências, desafios e trabalhos futuros
+\begin{frame}{8.6 Tendências, desafios e trabalhos futuros}
+  \footnotesize
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.485\textwidth}
+      \begin{tbox}{Tendência: integração e dados}
+        \scriptsize\setlength{\itemsep}{2pt}
+        \begin{itemize}
+          \item \textbf{Uso integrado [6]:} combinar técnicas distintas (ex.:
+                teste baseado em modelos + sessões do usuário).
+          \item \textbf{Geração de dados de teste:}
+            \begin{itemize}\scriptsize\setlength{\itemsep}{1pt}
+              \item geração aleatória [4];
+              \item execução simbólica e \emph{concolic testing} (simbólica +
+                    dinâmica) [31, 35];
+              \item algoritmos baseados em busca, como \textbf{Algoritmos
+                    Genéticos} [2, 25].
+            \end{itemize}
+        \end{itemize}
+      \end{tbox}
+    \end{column}
+    \begin{column}{0.485\textwidth}
+      \begin{tbox}{Desafios e pesquisas futuras}
+        \scriptsize\setlength{\itemsep}{2pt}
+        \begin{itemize}
+          \item \textbf{Concorrência e sincronização:} maior foco em chamadas
+                \textbf{assíncronas} (ex.: Ajax) [6].
+          \item \textbf{Lacunas tecnológicas:} maioria aborda JavaScript e DOM;
+                \textbf{CSS} ainda é pouco explorado.
+          \item \textbf{Ferramentas:} maioria são apenas \textbf{protótipos}
+                indisponíveis para uso prático.
+          \item \textbf{Experimentos:} criar um \textbf{repositório de
+                artefatos} Web para avaliação experimental (Garousi et al.
+                [10]).
+        \end{itemize}
+      \end{tbox}
+    \end{column}
+  \end{columns}
+  \src{Emer et al., seção 8.6}
+  \note{\textbf{1:15} \enspace Apresente as tendências e os desafios em aberto.
+    Há uma forte tendência de integrar técnicas — como modelos com sessões — e
+    apoiá-las com geração automática de dados: aleatória, execução simbólica,
+    concolic testing e algoritmos baseados em busca, como Algoritmos Genéticos.
+    Entre os desafios futuros estão concorrência, sincronização e chamadas
+    assíncronas como Ajax; tecnologias pouco exploradas como CSS frente ao foco
+    em JavaScript e DOM; a carência de ferramentas além de protótipos; e a
+    proposta de Garousi et al. por um repositório de artefatos Web para apoiar
+    experimentos.}
 \end{frame}
 
 % 28
